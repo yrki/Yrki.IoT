@@ -27,6 +27,7 @@
   <ItemGroup>
     <ProjectReference Include="../Core/Core.csproj" />
     <ProjectReference Include="../Contracts/Contracts.csproj" />
-    <PackageReference Include="Yrki.IoT.WMBus.Parser" Version="0.1.4" />
+    <ProjectReference Include="../Yrki.IoT.LoRa.Parser/Yrki.IoT.LoRa.Parser.csproj" />
+    <PackageReference Include="Yrki.IoT.WMBus.Parser" Version="0.1.5" />
   </ItemGroup>
 </Project>

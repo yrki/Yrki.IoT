@@ -17,7 +17,7 @@ public class SensorReadingMapperTests
             NegativeVolume = 0.12,
             Flow = 456,
             Temperature = 12.3,
-            OnDate = 861545491,
+            OnDate = 1774499580, // Unix seconds (UTC): 2026-03-26 04:33
             OnTime = 1337,
             RemainingBatteryCapacity = 87,
             ErrorCode = 0,
@@ -41,7 +41,7 @@ public class SensorReadingMapperTests
         AssertReading(readings, "LastMonthVolume", 120m);
         AssertReading(readings, "Flow", 456m);
         AssertReading(readings, "Temperature", 12.3m);
-        AssertReading(readings, "OnDate", 861545491m);
+        AssertReading(readings, "OnDate", 1774499580m);
         AssertReading(readings, "OnTime", 1337m);
         AssertReading(readings, "RemainingBattery", 87m);
         AssertReading(readings, "AlarmCode", 0m);
