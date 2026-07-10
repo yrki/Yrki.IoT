@@ -375,8 +375,9 @@ function SensorFullscreenPage({ sensorId, sensorType, onBack }: SensorFullscreen
                   <Tooltip
                     contentStyle={{ backgroundColor: '#20242c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, fontSize: 12 }}
                     labelFormatter={(v) => formatDateTimeSeconds(v as number)}
-                    formatter={(v: number, name: string) => {
-                      const formatted = sensorType === 'OnDate' ? formatSensorValue(sensorType, v, decimals) : `${formatSensorValue(sensorType, v, decimals)} ${unit}`;
+                    formatter={(v, name) => {
+                      const value = Number(v);
+                      const formatted = sensorType === 'OnDate' ? formatSensorValue(sensorType, value, decimals) : `${formatSensorValue(sensorType, value, decimals)} ${unit}`;
                       return [formatted, name === 'forecast' ? 'Forecast' : label];
                     }}
                   />

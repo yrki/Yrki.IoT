@@ -20,6 +20,7 @@ import {
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import BackButton from '../../components/BackButton';
 import { getRawPayloadsByDevice, RawPayloadDto } from '../../api/api';
 import { formatDateTimeSeconds } from '../../lib/datetime';
 

@@ -252,7 +252,7 @@ function ActivityTimeline({ data, hours }: { data: ActivityDataPoint[]; hours: n
               fontSize: 12,
             }}
             labelFormatter={(v) => formatDateTimeSeconds(v as number)}
-            formatter={(v: number) => [`${v} contact${v === 1 ? '' : 's'}`, 'Activity']}
+            formatter={(v) => [`${Number(v)} contact${Number(v) === 1 ? '' : 's'}`, 'Activity']}
           />
           <Bar dataKey="count" isAnimationActive={false} maxBarSize={8} radius={[2, 2, 0, 0]}>
             {allBuckets.map((entry, index) => (
