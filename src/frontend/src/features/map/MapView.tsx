@@ -15,6 +15,7 @@ import {
   SensorListItemDto,
   updateLocation,
 } from '../../api/api';
+import { formatDateTime } from '../../lib/datetime';
 import { clusterDevices, DeviceCluster } from './deviceClusters';
 import {
   getDevicesInsideBoundary,
@@ -100,16 +101,6 @@ function getActivityGlow(lastContact: string, now: number, isGateway: boolean): 
 function getStatusDotColor(lastContact: string, now: number): string {
   const progress = Math.max(0, 1 - Math.max(0, now - new Date(lastContact).getTime()) / activityFadeDurationMs);
   return progress <= 0 ? 'rgba(148, 163, 184, 0.75)' : 'rgba(34, 197, 94, 0.95)';
-}
-
-function formatLastContact(lastContact: string): string {
-  return new Date(lastContact).toLocaleString([], {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
 }
 
 function getCoordinateKey(latitude: number, longitude: number): string {
@@ -330,7 +321,7 @@ function buildLocationPopupContent(
     }
 
     const statusLine = document.createElement('div');
-    statusLine.textContent = `Last contact ${formatLastContact(device.lastContact)}`;
+    statusLine.textContent = `Last contact ${formatDateTime(device.lastContact)}`;
     statusLine.style.color = '#64748b';
     info.appendChild(statusLine);
 

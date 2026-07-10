@@ -27,6 +27,7 @@ import {
 } from '@mui/material';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import { formatDate } from '../../lib/datetime';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import UploadFileRoundedIcon from '@mui/icons-material/UploadFileRounded';
@@ -244,7 +245,7 @@ function BuildingsListView({ onNavigateToBuilding }: BuildingsListViewProps) {
                   <TableCell sx={{ fontWeight: 600 }}>{building.name}</TableCell>
                   <TableCell sx={{ color: 'text.secondary' }}>{building.address ?? '-'}</TableCell>
                   <TableCell><Chip label={building.deviceCount} size="small" variant="outlined" /></TableCell>
-                  <TableCell sx={{ color: 'text.secondary' }}>{new Date(building.createdAtUtc).toLocaleDateString()}</TableCell>
+                  <TableCell sx={{ color: 'text.secondary' }}>{formatDate(building.createdAtUtc)}</TableCell>
                   <TableCell>
                     {building.ifcFileName
                       ? <Chip label="IFC" size="small" color="success" variant="outlined" />

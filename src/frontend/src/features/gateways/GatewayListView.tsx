@@ -19,6 +19,7 @@ import {
 } from '@mui/material';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { getGateways, SensorListItemDto } from '../../api/api';
+import { formatDateTimeSeconds } from '../../lib/datetime';
 
 type SortableField = 'uniqueId' | 'name' | 'locationName' | 'lastContact';
 type SortDirection = 'asc' | 'desc';
@@ -36,17 +37,6 @@ function normalizeSearchValue(value: string | null | undefined) {
   return (value ?? '').toLowerCase().replace(/[\s_-]+/g, '');
 }
 
-function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString([], {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-}
 
 function getActivityProgress(lastContact: string, now: number) {
   const ageMs = Math.max(0, now - new Date(lastContact).getTime());
@@ -383,7 +373,7 @@ function GatewayListView({ onNavigateToGateway }: GatewayListViewProps) {
                 </TableCell>
                 <TableCell>{gateway.name ?? '-'}</TableCell>
                 <TableCell>{gateway.locationName ?? '-'}</TableCell>
-                <TableCell>{formatDateTime(gateway.lastContact)}</TableCell>
+                <TableCell>{formatDateTimeSeconds(gateway.lastContact)}</TableCell>
               </TableRow>
             ))}
             {filteredGateways.length === 0 && (

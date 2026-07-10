@@ -27,20 +27,14 @@ import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { AxiosError } from 'axios';
 import { createUser, deleteUser, getUsers, updateUser, UserDto } from '../../api/api';
+import { formatDateTime as formatDateTimeValue } from '../../lib/datetime';
 
 function formatDateTime(value: string | null): string {
   if (!value) {
     return 'Never';
   }
 
-  return new Date(value).toLocaleString([], {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
+  return formatDateTimeValue(value);
 }
 
 type SortableField = 'email' | 'createdAtUtc' | 'lastLoginAtUtc';

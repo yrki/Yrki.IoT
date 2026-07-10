@@ -29,6 +29,7 @@ import {
 } from '@mui/material';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import { formatDateTimeSeconds } from '../../lib/datetime';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import {
@@ -60,17 +61,6 @@ function normalizeSearchValue(value: string | null | undefined) {
   return (value ?? '').toLowerCase().replace(/[\s_-]+/g, '');
 }
 
-function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString([], {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-}
 
 function getActivityProgress(lastContact: string, now: number) {
   const ageMs = Math.max(0, now - new Date(lastContact).getTime());
@@ -602,7 +592,7 @@ function SensorListView() {
                 <TableCell>{sensor.manufacturer ?? '-'}</TableCell>
                 <TableCell>{sensor.type}</TableCell>
                 <TableCell>{sensor.locationName ?? '-'}</TableCell>
-                <TableCell>{formatDateTime(sensor.lastContact)}</TableCell>
+                <TableCell>{formatDateTimeSeconds(sensor.lastContact)}</TableCell>
                 <TableCell>
                   <Stack direction="row" spacing={0.5}>
                     <Tooltip title="View live data">

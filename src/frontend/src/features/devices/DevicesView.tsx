@@ -19,6 +19,7 @@ import {
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import AddDeviceDialog from './AddDeviceDialog';
+import { formatDateTimeSeconds } from '../../lib/datetime';
 import { initialDevices } from './deviceData';
 import { DeviceListItem } from './types';
 
@@ -195,8 +196,8 @@ function DevicesView() {
                   <TableCell>{formatDeviceType(device.type)}</TableCell>
                   <TableCell sx={{ color: 'text.secondary', fontFamily: 'monospace' }}>{device.locationId}</TableCell>
                   <TableCell sx={{ color: 'text.secondary' }}>{device.description}</TableCell>
-                  <TableCell>{new Date(device.lastContact).toLocaleString()}</TableCell>
-                  <TableCell>{new Date(device.installationDate).toLocaleString()}</TableCell>
+                  <TableCell>{formatDateTimeSeconds(device.lastContact)}</TableCell>
+                  <TableCell>{formatDateTimeSeconds(device.installationDate)}</TableCell>
                 </TableRow>
               ))}
               {filteredDevices.length === 0 && (

@@ -33,6 +33,13 @@ import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import RouterRoundedIcon from '@mui/icons-material/RouterRounded';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
 import BackButton from '../../components/BackButton';
+import {
+  formatDateTime,
+  formatDateTimeSeconds,
+  formatTime,
+  formatUtcDateTimeFromUnixSeconds,
+  formatUtcTimeFromUnixSeconds,
+} from '../../lib/datetime';
 import { useSensorHub, SensorReading, SensorDataPoint } from './useSensorHub';
 import {
   createEncryptionKey,
@@ -66,19 +73,6 @@ interface SensorCardProps {
   onOpenFullscreen: (sensorType: string) => void;
 }
 
-function formatTime(epoch: number) {
-  return new Date(epoch).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-}
-
-function formatDateTime(epoch: number) {
-  return new Date(epoch).toLocaleDateString([], { day: 'numeric', month: 'short' })
-    + ' ' + new Date(epoch).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-}
-
-function formatTimestamp(iso: string) {
-  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-}
-
 function formatSensorHeading(name: string | null | undefined, sensorId: string) {
   if (!name || name === sensorId) {
     return sensorId || 'Live Sensors';
@@ -87,40 +81,8 @@ function formatSensorHeading(name: string | null | undefined, sensorId: string) 
   return `${name} (${sensorId})`;
 }
 
-function formatDateLabel(iso: string) {
-  return new Date(iso).toLocaleString([], {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
-}
-
 function formatValue(value: number, decimals: number) {
   return value.toFixed(decimals);
-}
-
-function formatUtcDateTimeFromUnixSeconds(value: number) {
-  return `${new Date(value * 1000).toLocaleString([], {
-    timeZone: 'UTC',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  })} UTC`;
-}
-
-function formatUtcTimeFromUnixSeconds(value: number) {
-  return `${new Date(value * 1000).toLocaleTimeString([], {
-    timeZone: 'UTC',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  })} UTC`;
 }
 
 function formatSensorValue(sensorType: string, value: number, decimals: number) {
@@ -241,7 +203,7 @@ function SensorHistoryChart({
                 borderRadius: 6,
                 fontSize: 12,
               }}
-              labelFormatter={(v) => new Date(v as number).toLocaleString([], { hour12: false })}
+              labelFormatter={(v) => formatDateTimeSeconds(v as number)}
               formatter={(v: number, name: string) => {
                 const formatted = sensorType === 'OnDate'
                   ? formatSensorValue(sensorType, v, decimals)
@@ -854,10 +816,10 @@ function _removedDialogPlaceholder(_props: never) {
                 </Typography>
               )}
               <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
-                First reading: {formatDateLabel(firstReadingAt)}
+                First reading: {formatDateTime(firstReadingAt)}
               </Typography>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                Last reading: {formatDateLabel(lastReadingAt)}
+                Last reading: {formatDateTime(lastReadingAt)}
               </Typography>
             </Box>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
@@ -1201,7 +1163,7 @@ function SensorsView({ initialSensorId, locationId, locationName, onBack, onNavi
             {selectedDevice ? (
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
                 <Chip
-                  label={`First reading: ${formatDateLabel(selectedDevice.installationDate)}`}
+                  label={`First reading: ${formatDateTime(selectedDevice.installationDate)}`}
                   size="small"
                   variant="outlined"
                   sx={{
@@ -1211,7 +1173,7 @@ function SensorsView({ initialSensorId, locationId, locationName, onBack, onNavi
                   }}
                 />
                 <Chip
-                  label={`Last reading: ${displayedLastReading ? formatDateLabel(displayedLastReading) : '-'}`}
+                  label={`Last reading: ${displayedLastReading ? formatDateTime(displayedLastReading) : '-'}`}
                   size="small"
                   variant="outlined"
                   sx={{
@@ -1336,7 +1298,7 @@ function SensorsView({ initialSensorId, locationId, locationName, onBack, onNavi
                       </Typography>
                     )}
                     <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                      Last seen: {formatDateLabel(gateway.lastSeenAt)}
+                      Last seen: {formatDateTime(gateway.lastSeenAt)}
                     </Typography>
                   </Box>
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>

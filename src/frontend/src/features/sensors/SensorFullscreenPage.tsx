@@ -20,6 +20,13 @@ import SpeedRoundedIcon from '@mui/icons-material/SpeedRounded';
 import RouterRoundedIcon from '@mui/icons-material/RouterRounded';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
 import BackButton from '../../components/BackButton';
+import {
+  formatDateTime,
+  formatDateTimeSeconds,
+  formatTime,
+  formatUtcDateTimeFromUnixSeconds,
+  formatUtcTimeFromUnixSeconds,
+} from '../../lib/datetime';
 import { useSensorHub, SensorDataPoint } from './useSensorHub';
 import { getSensorForecast, getDeviceByUniqueId, SensorListItemDto } from '../../api/api';
 import { calculateSensorStatistics } from './sensorStats';
@@ -67,32 +74,8 @@ const sensorTypeConfig: Record<string, { label: string; unit: string; decimals: 
 
 const defaultConfig = { label: 'Unknown', unit: '', decimals: 3, icon: <SpeedRoundedIcon />, color: '#999' };
 
-function formatTime(epoch: number) {
-  return new Date(epoch).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-}
-
-function formatDateTime(epoch: number) {
-  return new Date(epoch).toLocaleDateString([], { day: 'numeric', month: 'short' })
-    + ' ' + new Date(epoch).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-}
-
-function formatDateLabel(iso: string) {
-  return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
-}
-
 function formatValue(value: number, decimals: number) {
   return value.toFixed(decimals);
-}
-
-function formatUtcDateTimeFromUnixSeconds(value: number) {
-  return `${new Date(value * 1000).toLocaleString([], {
-    timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric',
-    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
-  })} UTC`;
-}
-
-function formatUtcTimeFromUnixSeconds(value: number) {
-  return `${new Date(value * 1000).toLocaleTimeString([], { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hour12: false })} UTC`;
 }
 
 function formatSensorValue(sensorType: string, value: number, decimals: number) {
@@ -391,7 +374,7 @@ function SensorFullscreenPage({ sensorId, sensorType, onBack }: SensorFullscreen
                     tickFormatter={(v: number) => sensorType === 'OnDate' ? formatUtcTimeFromUnixSeconds(v) : v.toFixed(decimals)} />
                   <Tooltip
                     contentStyle={{ backgroundColor: '#20242c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, fontSize: 12 }}
-                    labelFormatter={(v) => new Date(v as number).toLocaleString([], { hour12: false })}
+                    labelFormatter={(v) => formatDateTimeSeconds(v as number)}
                     formatter={(v: number, name: string) => {
                       const formatted = sensorType === 'OnDate' ? formatSensorValue(sensorType, v, decimals) : `${formatSensorValue(sensorType, v, decimals)} ${unit}`;
                       return [formatted, name === 'forecast' ? 'Forecast' : label];

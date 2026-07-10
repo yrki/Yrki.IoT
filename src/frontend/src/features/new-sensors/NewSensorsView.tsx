@@ -35,15 +35,8 @@ import {
 } from '../../api/api';
 import { buildLocationOptions } from '../locations/locationTree';
 import { handleCoordinatePaste } from '../map/coordinatePaste';
+import { formatDateTime } from '../../lib/datetime';
 
-function formatTimestamp(iso: string) {
-  return new Date(iso).toLocaleString([], {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
 
 interface EditDialogProps {
   device: NewDeviceDto | null;
@@ -326,8 +319,8 @@ function NewSensorsView({ onNavigateToRawPayloads }: NewSensorsViewProps) {
                   </TableCell>
                   <TableCell>{device.manufacturer ?? 'Unknown'}</TableCell>
                   <TableCell>{device.type}</TableCell>
-                  <TableCell>{formatTimestamp(device.installationDate)}</TableCell>
-                  <TableCell>{formatTimestamp(device.lastContact)}</TableCell>
+                  <TableCell>{formatDateTime(device.installationDate)}</TableCell>
+                  <TableCell>{formatDateTime(device.lastContact)}</TableCell>
                   <TableCell align="right">
                     <Stack direction="row" spacing={1} justifyContent="flex-end">
                       <Button

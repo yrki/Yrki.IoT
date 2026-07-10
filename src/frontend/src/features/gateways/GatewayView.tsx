@@ -29,6 +29,7 @@ import {
   Typography,
 } from '@mui/material';
 import BackButton from '../../components/BackButton';
+import { formatDateTime, formatDateTimeSeconds, formatTime } from '../../lib/datetime';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
@@ -70,17 +71,6 @@ function formatAverageRssi(value: number) {
   return value.toFixed(1);
 }
 
-function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString([], {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-}
 
 interface EditGatewayDialogProps {
   gateway: SensorListItemDto | null;
@@ -209,11 +199,7 @@ interface ActivityDataPoint {
 }
 
 function formatActivityTime(ms: number, showDate: boolean) {
-  const d = new Date(ms);
-  if (showDate) {
-    return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-  }
-  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  return showDate ? formatDateTime(ms) : formatTime(ms);
 }
 
 function ActivityTimeline({ data, hours }: { data: ActivityDataPoint[]; hours: number }) {
@@ -265,7 +251,7 @@ function ActivityTimeline({ data, hours }: { data: ActivityDataPoint[]; hours: n
               borderRadius: 6,
               fontSize: 12,
             }}
-            labelFormatter={(v) => new Date(v as number).toLocaleString([], { hour12: false })}
+            labelFormatter={(v) => formatDateTimeSeconds(v as number)}
             formatter={(v: number) => [`${v} contact${v === 1 ? '' : 's'}`, 'Activity']}
           />
           <Bar dataKey="count" isAnimationActive={false} maxBarSize={8} radius={[2, 2, 0, 0]}>
@@ -579,7 +565,7 @@ function GatewayView({ gatewayId, onBack, onNavigateToSensor }: GatewayViewProps
                 </Typography>
               )}
               <Typography variant="body2">
-                At: <strong>{formatDateTime(latestPosition.timestamp)}</strong>
+                At: <strong>{formatDateTimeSeconds(latestPosition.timestamp)}</strong>
               </Typography>
             </Stack>
           </Paper>
@@ -666,7 +652,7 @@ function GatewayView({ gatewayId, onBack, onNavigateToSensor }: GatewayViewProps
                   <TableCell sx={{ fontFamily: 'monospace' }}>{sensor.sensorId}</TableCell>
                   <TableCell>{sensor.readingCount}</TableCell>
                   <TableCell>{formatAverageRssi(sensor.averageRssi)}</TableCell>
-                  <TableCell>{new Date(sensor.lastSeenAt).toLocaleString()}</TableCell>
+                  <TableCell>{formatDateTimeSeconds(sensor.lastSeenAt)}</TableCell>
                 </TableRow>
               ))}
               {filteredSensors.length === 0 && (

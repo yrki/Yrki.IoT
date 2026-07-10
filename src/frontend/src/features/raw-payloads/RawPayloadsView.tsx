@@ -21,6 +21,7 @@ import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import { getRawPayloadsByDevice, RawPayloadDto } from '../../api/api';
+import { formatDateTimeSeconds } from '../../lib/datetime';
 
 interface RawPayloadsViewProps {
   deviceId: string;
@@ -29,16 +30,6 @@ interface RawPayloadsViewProps {
 
 const PAYLOAD_LIMIT = 100;
 
-function formatTimestamp(iso: string): string {
-  return new Date(iso).toLocaleString([], {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
-}
 
 function RawPayloadsView({ deviceId, onBack }: RawPayloadsViewProps) {
   const [payloads, setPayloads] = useState<RawPayloadDto[]>([]);
@@ -180,7 +171,7 @@ function RawPayloadsView({ deviceId, onBack }: RawPayloadsViewProps) {
                 {payloads.map((payload) => (
                   <TableRow key={payload.id} hover>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                      {formatTimestamp(payload.receivedAt)}
+                      {formatDateTimeSeconds(payload.receivedAt)}
                     </TableCell>
                     <TableCell>{payload.source || '-'}</TableCell>
                     <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.8rem' }}>

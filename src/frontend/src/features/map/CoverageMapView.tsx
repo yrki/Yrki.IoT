@@ -14,6 +14,7 @@ import {
 import { HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { formatDateTime } from '../../lib/datetime';
 import {
   CoverageConnectionDto,
   getCoverageConnections,
@@ -424,9 +425,7 @@ function CoverageMapView({ onNavigateToSensor, onNavigateToGateway, initialPosit
         const lastSeen = document.createElement('div');
         lastSeen.style.fontSize = '10px';
         lastSeen.style.color = '#334155';
-        lastSeen.textContent = new Date(conn.lastSeenAt).toLocaleString([], {
-          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
-        });
+        lastSeen.textContent = formatDateTime(conn.lastSeenAt);
 
         const rowWrapper = document.createElement('div');
         rowWrapper.appendChild(row);
