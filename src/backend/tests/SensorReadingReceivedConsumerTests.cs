@@ -47,7 +47,8 @@ public class SensorReadingReceivedConsumerTests
             912.345m,
             new DateTimeOffset(2026, 4, 9, 12, 0, 0, TimeSpan.Zero),
             "ASKER-GW-0001",
-            null);
+            "rc1180",
+            -85);
 
         // Act
         await consumer.HandleAsync(message, CancellationToken.None);

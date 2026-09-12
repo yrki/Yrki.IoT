@@ -38,7 +38,7 @@ public class SensorReadingConsumer(
 
         var metadata = WMBusMessageMetadataMapper.Map(header);
         var sensorId = header.AField;
-        await UpsertGatewayContactAsync(msg.GatewayId, sensorId, msg.Rssi, msg.Timestamp, cancellationToken);
+        await UpsertGatewayContactAsync(msg.GatewayId, sensorId, msg.Receiver, msg.Rssi, msg.Timestamp, cancellationToken);
         var encryptionKey = await ResolveEncryptionKeyAsync(header, rawMessage, payloadHex, cancellationToken);
 
         if (header.EncryptionMethod != EncryptionMethod.None && string.IsNullOrWhiteSpace(encryptionKey))
@@ -65,6 +65,7 @@ public class SensorReadingConsumer(
             msg.Timestamp,
             payloadHex,
             msg.GatewayId,
+            msg.Receiver,
             msg.Rssi);
         if (readings.Count == 0)
             return;
@@ -265,6 +266,7 @@ public class SensorReadingConsumer(
         DateTimeOffset timestamp,
         string payloadHex,
         string? gatewayId,
+        string? receiver,
         int? rssi)
     {
         var readings = SensorReadingMapper.Map(sensorId, metadata, payload, timestamp);
@@ -278,6 +280,7 @@ public class SensorReadingConsumer(
         foreach (var reading in readings)
         {
             reading.GatewayId = gatewayId;
+            reading.Receiver = receiver;
             reading.Rssi = rssi;
         }
 
@@ -308,6 +311,7 @@ public class SensorReadingConsumer(
             DeviceId = deviceId,
             Manufacturer = manufacturer,
             GatewayId = msg.GatewayId,
+            Receiver = msg.Receiver,
             Rssi = msg.Rssi,
             Error = error,
         });
@@ -316,6 +320,7 @@ public class SensorReadingConsumer(
     private async Task UpsertGatewayContactAsync(
         string? gatewayId,
         string sensorId,
+        string? receiver,
         int? rssi,
         DateTimeOffset timestamp,
         CancellationToken cancellationToken)
@@ -355,6 +360,7 @@ public class SensorReadingConsumer(
             Id = Guid.NewGuid(),
             GatewayUniqueId = normalizedGatewayId,
             SensorUniqueId = sensorId,
+            Receiver = receiver,
             Rssi = rssi,
             ReceivedAt = timestamp,
         });

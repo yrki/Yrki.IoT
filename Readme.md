@@ -2,247 +2,260 @@
 
 Yrki.IoT is an IoT platform for receiving, decoding, storing, and visualizing sensor data.
 
-The solution currently focuses on wireless M-Bus payloads transported through MQTT, with a .NET backend, a React frontend, and PostgreSQL/TimescaleDB for storage. It supports sensor and gateway tracking, live updates through SignalR, location management, encryption key handling, and historical sensor charts.
+The solution focuses on wireless M-Bus payloads transported through MQTT, with a .NET backend, a React frontend, and PostgreSQL/TimescaleDB for time-series storage. It supports sensor and gateway tracking, live updates through SignalR, location management, encryption key handling, forecast (Prophet), 3D building views, drive-by gateway mapping, and historical sensor charts with automatic data aggregation.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the repository's vertical-slice architecture guidelines.
+## Features
 
-## What the project does
-
-- receives raw WMBus payloads
-- stores raw payloads and parsed sensor readings
-- decodes supported devices such as Lansen and Axioma meters
-- tracks gateways and sensor-to-gateway contact history
-- exposes an API for devices, locations, readings, gateways, and auth
-- shows sensor and gateway data in a React UI with live updates
-- supports encryption key management for encrypted devices
+- Receives and decodes raw wMBus payloads (Lansen, Axioma meters)
+- Stores raw payloads and parsed sensor readings in TimescaleDB
+- Automatic data aggregation: raw (7 days) -> 5-min (6 months) -> 1-hour (forever)
+- Tracks gateways and sensor-to-gateway contact history
+- Live sensor updates via SignalR
+- Sensor forecast with Prophet ML service
+- Map view with sensor and gateway positions
+- Drive-by gateway mapping with GPS tracking
+- 3D BIM building views with sensor placement
+- Location management with hierarchical grouping
+- Encryption key management for encrypted wMBus devices
+- Magic-link email authentication (Azure Communication Services)
+- Data import and export
+- Geo-aware simulator for demo data
 
 ## Tech stack
 
 - Backend: .NET 10, ASP.NET Core, EF Core, MassTransit, SignalR
 - Frontend: React 19, TypeScript, Vite, MUI, Recharts
-- Database: PostgreSQL with TimescaleDB
+- Database: PostgreSQL 17 with TimescaleDB (compression, continuous aggregates, retention)
 - Messaging: RabbitMQ
 - Ingestion: MQTT via Mosquitto
+- Forecast: Prophet (Python, served via FastAPI)
+- Reverse proxy: Caddy (production, automatic HTTPS)
 
 ## Repository layout
 
 ```text
 .
-├── docker-compose.yml
-├── Readme.md
-├── ARCHITECTURE.md
+├── docker-compose.yml           # Local development
+├── docker-compose.prod.yml      # Production
+├── Caddyfile                    # Caddy reverse proxy config
+├── deploy.sh                    # Deploy to production server
+├── start.sh                     # Full local startup (test + build + run)
+├── start-backend.sh             # Backend + infra only
+├── start-infrastructure.sh      # Postgres + RabbitMQ only
+├── .env.prod.example            # Production environment template
+├── provisioning/                # Hetzner Cloud provisioning scripts
 ├── src/
 │   ├── backend/
-│   │   ├── Api/
-│   │   ├── Core/
-│   │   ├── Contracts/
-│   │   ├── Service/
-│   │   ├── Simulator/
-│   │   └── tests/
-│   └── frontend/
-└── scripts/
+│   │   ├── Api/                 # HTTP API, auth, SignalR hub, migrations
+│   │   ├── Core/                # Domain models, EF Core, feature handlers
+│   │   ├── Contracts/           # Shared message and response contracts
+│   │   ├── Service/             # Background ingestion/parsing service
+│   │   ├── Simulator/           # Geo-aware simulator
+│   │   └── tests/               # Backend unit tests
+│   ├── frontend/                # React web UI
+│   └── prophet/                 # Prophet forecast service (Python)
+└── volumes/                     # Docker volume mounts (local dev)
 ```
-
-Key projects:
-
-- `src/backend/Api`: HTTP API, auth endpoints, SignalR hub, database migration startup
-- `src/backend/Service`: background ingestion/parsing service
-- `src/backend/Core`: domain models, EF Core, feature handlers, migrations
-- `src/backend/Contracts`: shared message and response contracts
-- `src/backend/Simulator`: optional simulator process
-- `src/backend/tests`: backend tests
-- `src/frontend`: web UI
 
 ## Prerequisites
 
 - Docker and Docker Compose
-- .NET SDK 10.x if you want to run backend projects directly
-- Node.js 20+ and npm if you want to run the frontend directly
-- A NuGet config with access to the `yrki` GitHub package feed for `Yrki.IoT.WMBus.Parser`
+- .NET SDK 10.x (for running backend outside Docker)
+- Node.js 20+ and npm (for running frontend outside Docker)
+- NuGet config with access to the `yrki` GitHub package feed (`~/.nuget/NuGet/NuGet.Config`)
 
-The compose setup mounts this file from your home directory:
+## Quick start
 
-```text
-~/.nuget/NuGet/NuGet.Config
-```
-
-## Quick start with Docker
-
-This is the simplest way to bring the full stack up.
-
-```bash
-docker-compose up --build
-```
-
-Main endpoints:
-
-- Frontend: `http://localhost:8080`
-- API from host: `http://localhost:8081`
-- PostgreSQL: `localhost:5432`
-- RabbitMQ management: `http://localhost:15672`
-- MQTT broker: `localhost:1883`
-
-Default local credentials:
-
-- PostgreSQL: `postgres` / `postgres`
-- RabbitMQ: `guest` / `guest`
-
-## Startup options
-
-The repository includes a few convenience scripts.
-
-Run everything:
+### Full stack with Docker (recommended)
 
 ```bash
 ./start.sh
 ```
 
-Run infrastructure and backend containers only:
+This runs all backend and frontend tests, builds the frontend, and starts all services. Once running:
+
+| Service        | URL / Address                   |
+|----------------|---------------------------------|
+| Frontend       | http://localhost:8080            |
+| API            | http://localhost:8081            |
+| Swagger        | http://localhost:8081/swagger    |
+| PostgreSQL     | localhost:5432                   |
+| RabbitMQ AMQP  | localhost:5672                   |
+| RabbitMQ UI    | http://localhost:15672           |
+| Mosquitto MQTT | localhost:1883                   |
+| Prophet        | http://localhost:8090            |
+
+Default credentials: PostgreSQL `postgres`/`postgres`, RabbitMQ `guest`/`guest`.
+
+### Backend + infrastructure only
+
+Use this when developing the frontend locally with Vite:
 
 ```bash
-./start-backend.sh
+./start-backend.sh        # Starts Postgres, RabbitMQ, API, Service
+cd src/frontend && npm run dev   # Frontend on http://localhost:5173
 ```
 
-Run only infrastructure:
+### Infrastructure only
 
 ```bash
-./start-infrastructure.sh
+./start-infrastructure.sh   # Starts Postgres and RabbitMQ
 ```
 
-## Running parts locally
+Then run backend and frontend locally:
 
-### Frontend
+```bash
+dotnet run --project src/backend/Api/Api.csproj         # API on http://localhost:5180
+dotnet run --project src/backend/Service/Service.csproj  # Background service
+cd src/frontend && npm run dev                           # Frontend on http://localhost:5173
+```
+
+## Database
+
+### Migrations
+
+The API applies EF Core migrations automatically on startup. Manual migration:
+
+```bash
+dotnet ef database update \
+  --project src/backend/Core/Core.csproj \
+  --startup-project src/backend/Api/Api.csproj
+```
+
+### Data aggregation (TimescaleDB)
+
+Sensor readings are stored in a TimescaleDB hypertable with automatic tiered aggregation:
+
+| Tier | Resolution | Retention | Source |
+|------|-----------|-----------|--------|
+| Raw  | Every data point | 7 days | `sensor_readings` |
+| 5-min | 5-minute avg/min/max | 6 months | `sensor_readings_5min` (continuous aggregate) |
+| 1-hour | 1-hour avg/min/max | Forever | `sensor_readings_1h` (continuous aggregate) |
+
+The query layer automatically selects the appropriate tier based on the requested time range. Compression is enabled on raw data older than 2 days (~90% disk savings).
+
+The 1-hour aggregate is built hierarchically on the 5-minute aggregate for efficiency. Both aggregates have real-time aggregation enabled, so queries always include the latest data even before materialization.
+
+## Testing
+
+```bash
+dotnet test Yrki.IoT.slnx               # All backend tests
+dotnet test src/backend/tests/tests.csproj  # Unit tests only
+cd src/frontend && npm test              # Frontend tests
+```
+
+## Frontend
 
 ```bash
 cd src/frontend
-npm install
-npm run dev
+npm install          # Install dependencies
+npm run dev          # Dev server on http://localhost:5173
+npm run build        # Production build
+npm run openapi:types   # Regenerate TypeScript types from backend OpenAPI
 ```
 
-The frontend dev server defaults to Vite's local port and talks to the API through `VITE_API_BASE_URL` if set.
+The OpenAPI types are generated from `http://localhost:5180/swagger/v1/swagger.json` by default. Override with `OPENAPI_URL` if needed.
 
-### Backend API
+### Feature flags
 
-```bash
-dotnet run --project src/backend/Api/Api.csproj
-```
+The frontend build supports feature flags via Vite build args:
 
-### Backend service
+| Flag | Default | Description |
+|------|---------|-------------|
+| `VITE_ENABLE_BUILDINGS` | `true` | 3D BIM building views |
+| `VITE_ENABLE_FORECAST` | `true` | Prophet sensor forecast |
+| `VITE_ENABLE_DRIVEBY` | `true` | Drive-by gateway mapping |
+| `VITE_ENABLE_MAP` | `true` | Map view |
 
-```bash
-dotnet run --project src/backend/Service/Service.csproj
-```
+### Routes
 
-### Database migrations
-
-The API applies migrations on startup. You can also update manually:
-
-```bash
-dotnet ef database update --project src/backend/Core/Core.csproj --startup-project src/backend/Api/Api.csproj
-```
+`/sensors`, `/sensors/:id`, `/sensors/:id/:type`, `/gateways`, `/gateways/:id`, `/locations`, `/locations/:id`, `/new-sensors`, `/raw-payloads/:id`, `/buildings`, `/buildings/:id`, `/map`, `/driveby`, `/import`, `/export`, `/users`, `/auth/callback`
 
 ## Configuration
 
-Important environment variables used by the compose setup:
+### Environment variables
 
-- `ConnectionStrings__DatabaseConnectionString`
-- `Encryption__MasterKey`
-- `MagicLink__FrontendBaseUrl`
-- `RabbitMq__Host`
-- `RabbitMq__Port`
-- `RabbitMq__Username`
-- `RabbitMq__Password`
-- `Mqtt__Enabled`
-- `Mqtt__Host`
-- `Mqtt__Port`
-- `Mqtt__Topic`
-- `Api__BaseUrl`
+Key environment variables (see `.env.prod.example` for production template):
 
-Relevant defaults from `docker-compose.yml`:
-
-- API inside container listens on `http://0.0.0.0:8080`
-- Host maps API to `http://localhost:8081`
-- Frontend container serves on `http://localhost:8080`
-- MQTT topic defaults to `wmbus/raw`
+| Variable | Description |
+|----------|-------------|
+| `ConnectionStrings__DatabaseConnectionString` | PostgreSQL connection string |
+| `Encryption__MasterKey` | AES key for encrypting stored device keys (base64, 32 bytes) |
+| `MagicLink__FrontendBaseUrl` | Base URL for magic link emails |
+| `Email__ConnectionString` | Azure Communication Services connection string |
+| `Email__SenderAddress` | Email sender address for magic links |
+| `Admin__Email` | Admin user seeded on startup |
+| `RabbitMq__Host/Port/Username/Password` | RabbitMQ connection |
+| `Mqtt__Enabled/Host/Port/Topic` | MQTT ingestion (topic default: `wmbus/raw`) |
+| `Prophet__BaseUrl` | Prophet forecast service URL |
 
 ### Encryption master key
 
-Encrypted device keys depend on `Encryption__MasterKey`. For local development, compose provides a default value. If you change it after storing encryption keys, previously stored encrypted keys may no longer decrypt.
-
-### Magic link login
-
-The frontend uses magic-link authentication. In local compose, `MagicLink__FrontendBaseUrl` defaults to `http://localhost:8080` for the full stack and `http://localhost:5173` in `start-backend.sh`.
-
-## Frontend routes
-
-The frontend uses client-side routing. Current routes include:
-
-- `/sensors`
-- `/sensors/:sensorId`
-- `/gateways`
-- `/gateways/:gatewayId`
-- `/locations`
-- `/locations/:locationId`
-- `/new-sensors`
-- `/auth/callback`
-
-## OpenAPI types
-
-The frontend includes a script for regenerating TypeScript types from the backend Swagger document:
+Encrypted device keys depend on `Encryption__MasterKey`. For local dev, docker-compose provides a default. Changing it after storing keys will make previously stored keys undecryptable. Generate a new key:
 
 ```bash
-cd src/frontend
-npm run openapi:types
+openssl rand -base64 32
 ```
 
-Default source:
+## Production deployment
+
+### First-time provisioning (Hetzner Cloud)
+
+The `provisioning/` directory contains scripts for automated server setup:
+
+```bash
+./provisioning/provision.sh       # Interactive: create server, install Docker, deploy
+```
+
+This creates a Hetzner Cloud server, installs Docker, generates credentials, builds and deploys all images, and optionally sets up DNS via Cloudflare. See [provisioning/README.md](provisioning/README.md) for details.
+
+Required: Hetzner API token in `.secrets/hetzner.token`.
+
+### Deploying updates
+
+```bash
+REMOTE_HOST=<server-ip> ./deploy.sh
+```
+
+This builds all images locally (API, Service, Frontend, Prophet), transfers them to the server via SSH, syncs config files, and restarts services. The API applies database migrations automatically on startup.
+
+### Production architecture
 
 ```text
-http://localhost:5180/swagger/v1/swagger.json
+Internet -> Caddy (HTTPS/Let's Encrypt) -> Frontend (Nginx)
+                                        -> API (.NET) -> PostgreSQL/TimescaleDB
+                                                      -> Prophet (Python)
+                                        -> SignalR hub
+
+MQTT broker (Mosquitto) -> Service (.NET) -> RabbitMQ -> API
 ```
 
-Override with `OPENAPI_URL` if needed.
+Production uses `docker-compose.prod.yml` with Caddy for automatic HTTPS. The `.env.prod` file on the server contains all secrets (see `.env.prod.example` for the template).
 
-## Testing and verification
-
-Run backend tests:
+### Other provisioning scripts
 
 ```bash
-dotnet test Yrki.IoT.slnx
-```
-
-Run frontend tests:
-
-```bash
-cd src/frontend
-npm test
-```
-
-Build the frontend:
-
-```bash
-cd src/frontend
-npm run build
-```
-
-Run a focused backend test project:
-
-```bash
-dotnet test src/backend/tests/tests.csproj
+./provisioning/list-instances.sh          # List running Yrki instances
+./provisioning/deploy-simulator.sh        # Deploy simulator with demo data
+./provisioning/upgrade.sh                 # Interactive upgrade of existing instance
+./provisioning/teardown.sh                # Delete an instance (interactive)
 ```
 
 ## Data flow
 
 ```mermaid
 flowchart LR
-    gateway[Gateway or MQTT publisher]
-    mqtt[MQTT topic: wmbus/raw]
+    gateway[Gateway / MQTT publisher]
+    mqtt[Mosquitto MQTT]
     service[Backend Service]
     raw[(raw_payloads)]
     parser[WMBus parser]
     readings[(sensor_readings)]
+    agg5[sensor_readings_5min]
+    agg1h[sensor_readings_1h]
     gatewayReadings[(gateway_readings)]
     api[Backend API]
+    prophet[Prophet]
     signalr[SignalR hub]
     ui[React frontend]
 
@@ -251,18 +264,22 @@ flowchart LR
     service --> raw
     service --> parser
     parser --> readings
+    readings -.->|continuous aggregate| agg5
+    agg5 -.->|continuous aggregate| agg1h
     service --> gatewayReadings
-    api --> ui
     readings --> api
+    agg5 --> api
+    agg1h --> api
     gatewayReadings --> api
     raw --> api
+    api --> prophet
+    api --> ui
     signalr --> ui
     service --> signalr
 ```
 
 ## Notes
 
-- The compose setup persists local data under `volumes/`.
-- Core dumps and Codex temp files are ignored in git.
-- The frontend build currently includes a large logo asset under `src/frontend/src/assets/logo.png`.
-- The repository uses a vertical-slice structure. Keep feature logic inside the owning feature whenever possible.
+- Local dev data is persisted under `volumes/`.
+- The compose setup mounts `~/.nuget/NuGet/NuGet.Config` for NuGet authentication.
+- The repository uses a vertical-slice architecture. See [ARCHITECTURE.md](ARCHITECTURE.md) and [AGENTS.md](AGENTS.md).

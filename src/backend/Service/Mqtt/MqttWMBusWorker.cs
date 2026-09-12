@@ -100,13 +100,14 @@ public class MqttWMBusWorker(
             var timestamp = message.Timestamp ?? DateTimeOffset.UtcNow;
 
             logger.LogInformation(
-                "Received WMBus via MQTT from gateway={Gateway}, rssi={Rssi}, payload={Length} chars",
+                "Received WMBus via MQTT from gateway={Gateway}, receiver={Receiver}, rssi={Rssi}, payload={Length} chars",
                 message.GatewayId ?? "unknown",
+                message.Receiver ?? "unknown",
                 message.Rssi,
                 message.PayloadHex.Length);
 
             await bus.PubSub.PublishAsync(
-                new SensorPayload(message.PayloadHex, timestamp, "mqtt", message.GatewayId, message.Rssi),
+                new SensorPayload(message.PayloadHex, timestamp, "mqtt", message.GatewayId, message.Receiver, message.Rssi),
                 stoppingToken);
         }
         catch (Exception ex)

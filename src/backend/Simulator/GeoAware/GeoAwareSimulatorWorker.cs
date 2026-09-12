@@ -66,7 +66,7 @@ public sealed class GeoAwareSimulatorWorker(
 
                     foreach (var reading in readings)
                     {
-                        var gatewayReading = reading with { GatewayId = gateway.GatewayId, Rssi = rssi };
+                        var gatewayReading = reading with { GatewayId = gateway.GatewayId, Receiver = null, Rssi = rssi };
                         await bus.PubSub.PublishAsync(gatewayReading, stoppingToken);
                         published++;
                     }
@@ -186,11 +186,11 @@ public sealed class GeoAwareSimulatorWorker(
 
         return
         [
-            new(sensor.SensorId, "Flow", "AXI", flow, timestamp, null, null),
-            new(sensor.SensorId, "NegativeVolume", "AXI", negativeVolume, timestamp, null, null),
-            new(sensor.SensorId, "OnDate", "AXI", onDate, timestamp, null, null),
-            new(sensor.SensorId, "PositiveVolume", "AXI", positiveVolume, timestamp, null, null),
-            new(sensor.SensorId, "TotalVolume", "AXI", totalVolume, timestamp, null, null),
+            new(sensor.SensorId, "Flow", "AXI", flow, timestamp, null, null, null),
+            new(sensor.SensorId, "NegativeVolume", "AXI", negativeVolume, timestamp, null, null, null),
+            new(sensor.SensorId, "OnDate", "AXI", onDate, timestamp, null, null, null),
+            new(sensor.SensorId, "PositiveVolume", "AXI", positiveVolume, timestamp, null, null, null),
+            new(sensor.SensorId, "TotalVolume", "AXI", totalVolume, timestamp, null, null, null),
         ];
     }
 

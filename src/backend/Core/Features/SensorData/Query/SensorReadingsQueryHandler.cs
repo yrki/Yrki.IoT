@@ -15,19 +15,40 @@ public class SensorReadingsQueryHandler(DatabaseContext db, ILogger<SensorReadin
 
         var from = query.From ?? DateTimeOffset.UtcNow.AddHours(-query.Hours);
         var to = query.To ?? DateTimeOffset.UtcNow;
+        var tier = ReadingTierResolver.Resolve(from, to);
 
-        return await db.SensorReadings
-            .AsNoTracking()
-            .Where(r => r.SensorId == query.SensorId && r.Timestamp >= from && r.Timestamp <= to)
-            .OrderBy(r => r.Timestamp)
-            .Select(r => new SensorReadingResponse(
-                r.SensorId,
-                r.SensorType,
-                r.Value,
-                r.Timestamp,
-                r.GatewayId,
-                r.Rssi))
-            .ToListAsync(cancellationToken);
+        if (tier == ReadingTier.Raw)
+        {
+            return await db.SensorReadings
+                .AsNoTracking()
+                .Where(r => r.SensorId == query.SensorId && r.Timestamp >= from && r.Timestamp <= to)
+                .OrderBy(r => r.Timestamp)
+                .Select(r => new SensorReadingResponse(
+                    r.SensorId,
+                    r.SensorType,
+                    r.Value,
+                    r.Timestamp,
+                    r.GatewayId,
+                    r.Receiver,
+                    r.Rssi))
+                .ToListAsync(cancellationToken);
+        }
+
+        var view = ReadingTierResolver.ViewName(tier);
+        logger.LogDebug("Using aggregate view {View} for {SensorId} ({From} to {To})", view, query.SensorId, from, to);
+
+        var buckets = await QueryAggregateAsync(view, query.SensorId, from, to, cancellationToken);
+
+        return buckets
+            .Select(b => new SensorReadingResponse(
+                b.SensorId,
+                b.SensorType,
+                b.AvgValue,
+                b.Bucket,
+                null,
+                null,
+                null))
+            .ToList();
     }
 
     public async Task<IReadOnlyList<SensorReadingResponse>> HandleLatestAsync(
@@ -56,6 +77,7 @@ public class SensorReadingsQueryHandler(DatabaseContext db, ILogger<SensorReadin
                     r.Value,
                     r.Timestamp,
                     r.GatewayId,
+                    r.Receiver,
                     r.Rssi))
                 .FirstOrDefaultAsync(cancellationToken);
 
@@ -193,6 +215,89 @@ public class SensorReadingsQueryHandler(DatabaseContext db, ILogger<SensorReadin
     {
         logger.LogDebug("Exporting sensor readings from {From} to {To}", from, to);
 
+        var tier = ReadingTierResolver.Resolve(from, to);
+
+        if (tier == ReadingTier.Raw)
+        {
+            return await ExportRawAsync(sensorIds, sensorTypes, from, to, cancellationToken);
+        }
+
+        var view = ReadingTierResolver.ViewName(tier);
+        logger.LogDebug("Using aggregate view {View} for export ({From} to {To})", view, from, to);
+
+        var buckets = await QueryAggregateAllSensorsAsync(view, from, to, cancellationToken);
+
+        IEnumerable<SensorReadingBucket> filtered = buckets;
+
+        if (sensorIds is { Count: > 0 })
+        {
+            var idSet = sensorIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            filtered = filtered.Where(b => idSet.Contains(b.SensorId));
+        }
+
+        if (sensorTypes is { Count: > 0 })
+        {
+            var typeSet = sensorTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            filtered = filtered.Where(b => typeSet.Contains(b.SensorType));
+        }
+
+        return filtered
+            .Select(b => new SensorReadingResponse(
+                b.SensorId,
+                b.SensorType,
+                b.AvgValue,
+                b.Bucket,
+                null,
+                null,
+                null))
+            .ToList();
+    }
+
+    #pragma warning disable EF1002 // View name is from ReadingTierResolver.ViewName — not user input
+    private async Task<List<SensorReadingBucket>> QueryAggregateAsync(
+        string view, string sensorId, DateTimeOffset from, DateTimeOffset to,
+        CancellationToken cancellationToken)
+    {
+        return await db.Database
+            .SqlQueryRaw<SensorReadingBucket>(
+                $$"""
+                SELECT bucket AS "Bucket", sensor_id AS "SensorId", sensor_type AS "SensorType",
+                       avg_value AS "AvgValue", min_value AS "MinValue", max_value AS "MaxValue",
+                       sample_count AS "SampleCount"
+                FROM {{view}}
+                WHERE sensor_id = {0} AND bucket >= {1} AND bucket <= {2}
+                ORDER BY bucket
+                """,
+                sensorId, from, to)
+            .ToListAsync(cancellationToken);
+    }
+
+    private async Task<List<SensorReadingBucket>> QueryAggregateAllSensorsAsync(
+        string view, DateTimeOffset from, DateTimeOffset to,
+        CancellationToken cancellationToken)
+    {
+        return await db.Database
+            .SqlQueryRaw<SensorReadingBucket>(
+                $$"""
+                SELECT bucket AS "Bucket", sensor_id AS "SensorId", sensor_type AS "SensorType",
+                       avg_value AS "AvgValue", min_value AS "MinValue", max_value AS "MaxValue",
+                       sample_count AS "SampleCount"
+                FROM {{view}}
+                WHERE bucket >= {0} AND bucket <= {1}
+                ORDER BY sensor_id, bucket
+                """,
+                from, to)
+            .ToListAsync(cancellationToken);
+    }
+    #pragma warning restore EF1002
+
+    private async Task<IReadOnlyList<SensorReadingResponse>> ExportRawAsync(
+        IReadOnlyList<string>? sensorIds,
+        IReadOnlyList<string>? sensorTypes,
+        DateTimeOffset from,
+        DateTimeOffset to,
+        CancellationToken cancellationToken)
+    {
         var query = db.SensorReadings
             .AsNoTracking()
             .Where(r => r.Timestamp >= from && r.Timestamp <= to);
@@ -218,6 +323,7 @@ public class SensorReadingsQueryHandler(DatabaseContext db, ILogger<SensorReadin
                 r.Value,
                 r.Timestamp,
                 r.GatewayId,
+                r.Receiver,
                 r.Rssi))
             .ToListAsync(cancellationToken);
     }
