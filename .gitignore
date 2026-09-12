@@ -511,7 +511,11 @@ uploads/
 # web-ifc WASM (copied from node_modules at install time)
 src/frontend/public/web-ifc*.wasm
 
-# Core dumps from crashed processes
+# Core dumps from crashed processes.
+# Git matches ignore rules case-insensitively on macOS, so a bare `core`
+# pattern also swallows src/backend/Core/ — the negation below re-includes
+# directories named core/Core while still ignoring core dump files.
 core
 **/core
 core.[0-9]*
+!**/[Cc]ore/
