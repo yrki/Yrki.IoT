@@ -16,7 +16,7 @@ import FullscreenRoundedIcon from '@mui/icons-material/FullscreenRounded';
 import FullscreenExitRoundedIcon from '@mui/icons-material/FullscreenExitRounded';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import { useFullscreen } from '../../components/useFullscreen';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   GatewayPositionDto,

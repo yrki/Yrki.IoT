@@ -12,7 +12,7 @@ import {
   Typography,
 } from '@mui/material';
 import { HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { formatDateTime } from '../../lib/datetime';
 import {
