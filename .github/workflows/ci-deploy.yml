@@ -84,9 +84,10 @@ jobs:
           (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519; printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts)
           ssh -o BatchMode=yes "$REMOTE_USER@$REMOTE_HOST" true
 
+      # Tag what is running, since "latest" may come from a deploy that never finished
       - name: Keep the running images for rollback
         run: |
-          ssh "$REMOTE_USER@$REMOTE_HOST" 'for i in api service frontend prophet; do docker tag "yrkiiot-$i:latest" "yrkiiot-$i:previous"; done'
+          ssh "$REMOTE_USER@$REMOTE_HOST" 'for i in api service frontend prophet; do docker tag "$(docker inspect -f "{{.Image}}" "yrki-iot-$i-1")" "yrkiiot-$i:previous"; done'
 
       - name: Update production environment file
         env:
