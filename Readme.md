@@ -60,7 +60,7 @@ The solution focuses on wireless M-Bus payloads transported through MQTT, with a
 ## Prerequisites
 
 - Docker and Docker Compose
-- .NET SDK 10.x (for running backend outside Docker)
+- .NET SDK 11.x (for running backend outside Docker)
 - Node.js 20+ and npm (for running frontend outside Docker)
 - NuGet config with access to the `yrki` GitHub package feed (`~/.nuget/NuGet/NuGet.Config`)
 
@@ -212,6 +212,21 @@ This creates a Hetzner Cloud server, installs Docker, generates credentials, bui
 Required: Hetzner API token in `.secrets/hetzner.token`.
 
 ### Deploying updates
+
+Every push to `main` is tested and deployed by [the CI and deploy workflow](.github/workflows/ci-deploy.yml). It can also be started manually from the Actions tab. Pull requests are tested only.
+
+The workflow reads these secrets from the `production` environment in GitHub, which only `main` can use:
+
+| Secret | Content |
+|---|---|
+| `DEPLOY_HOST` | Server IP or hostname |
+| `DEPLOY_SSH_KEY` | Private key used only for deployments |
+| `DEPLOY_KNOWN_HOSTS` | SSH host key of the server |
+| `PROD_ENV` | Full content of `.env.prod`, which replaces the file on the server on every deploy |
+
+The images from the previous deploy are kept on the server with the tag `previous`.
+
+To deploy manually from a local machine:
 
 ```bash
 REMOTE_HOST=<server-ip> ./deploy.sh
