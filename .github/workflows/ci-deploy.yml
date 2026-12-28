@@ -1,0 +1,118 @@
+name: CI and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read # The WMBus parser is published to GitHub Packages
+
+env:
+  DOTNET_VERSION: 11.0.x
+  NUGET_FEED: https://nuget.pkg.github.com/yrki/index.json
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Add GitHub Packages feed
+        env:
+          NUGET_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: dotnet nuget add source "$NUGET_FEED" --name github --username yrki --password "$NUGET_TOKEN" --store-password-in-clear-text
+
+      - name: Test backend
+        run: dotnet test Yrki.IoT.slnx
+
+      - name: Test frontend
+        working-directory: src/frontend
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm test
+          npm run build
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: production
+      url: https://dashboard.yrki.net
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      REMOTE_HOST: ${{ secrets.DEPLOY_HOST }}
+      REMOTE_USER: root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Add GitHub Packages feed
+        env:
+          NUGET_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: dotnet nuget add source "$NUGET_FEED" --name github --username yrki --password "$NUGET_TOKEN" --store-password-in-clear-text
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519; printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts)
+          ssh -o BatchMode=yes "$REMOTE_USER@$REMOTE_HOST" true
+
+      - name: Keep the running images for rollback
+        run: |
+          ssh "$REMOTE_USER@$REMOTE_HOST" 'for i in api service frontend prophet; do docker tag "yrkiiot-$i:latest" "yrkiiot-$i:previous"; done'
+
+      - name: Update production environment file
+        env:
+          PROD_ENV: ${{ secrets.PROD_ENV }}
+        run: |
+          test -n "$PROD_ENV"
+          printf '%s\n' "$PROD_ENV" | ssh "$REMOTE_USER@$REMOTE_HOST" \
+            'umask 077; cd /opt/yrki-iot && cat > .env.prod.new && mv .env.prod.new .env.prod'
+
+      - name: Deploy
+        env:
+          DEPLOY_CONFIRMED: "true"
+        run: ./deploy.sh
+
+      - name: Verify
+        run: |
+          check() {
+            for _ in $(seq 20); do
+              code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "https://dashboard.yrki.net$1" || true)
+              [[ "$code" == "$2" ]] && { echo "$1 -> $code"; return 0; }
+              sleep 5
+            done
+            echo "::error::$1 returned $code, expected $2"; return 1
+          }
+          check / 200
+          check /api/devices 401 # Unauthenticated, but proves that the API is up
+          ssh "$REMOTE_USER@$REMOTE_HOST" 'for s in api service frontend; do
+            test "$(docker inspect -f "{{.State.Running}} {{.RestartCount}}" "yrki-iot-$s-1")" = "true 0" || { echo "$s is not healthy"; exit 1; }
+          done; docker image prune -f'

@@ -63,9 +63,13 @@ printf '\n'
 printf '    This will build all images, push them to the remote\n'
 printf '    server, and restart the production services.\n'
 printf '\n'
-printf -v prompt '    %sAre you sure you want to deploy to production? [y/N]%s ' "${YELLOW}${BOLD}" "${RESET}"
-read -rp "$prompt" confirm
-printf '\n'
+if [[ "${DEPLOY_CONFIRMED:-}" == "true" ]]; then
+  confirm=y # Set by the GitHub Actions workflow
+else
+  printf -v prompt '    %sAre you sure you want to deploy to production? [y/N]%s ' "${YELLOW}${BOLD}" "${RESET}"
+  read -rp "$prompt" confirm
+  printf '\n'
+fi
 
 if [[ "${confirm}" != [yY] ]]; then
   printf '    %sDeploy cancelled.%s\n\n' "${DIM}" "${RESET}"
