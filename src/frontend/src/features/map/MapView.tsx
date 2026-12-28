@@ -1397,7 +1397,9 @@ function MapView({ onNavigateToSensor, onNavigateToGateway, initialPosition, onP
         <Box sx={{ flexGrow: 1 }} />
 
         {drawingActive ? (
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{
+            alignItems: "center"
+          }}>
             <Typography variant="body2" sx={{ color: 'rgba(226, 232, 240, 0.85)' }}>
               {drawingPoints.length < 3
                 ? `Click on the map to add points (${drawingPoints.length}/3 minimum)`

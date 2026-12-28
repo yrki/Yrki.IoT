@@ -114,15 +114,21 @@ function RawPayloadsView({ deviceId, onBack }: RawPayloadsViewProps) {
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         spacing={2}
-        alignItems={{ xs: 'flex-start', sm: 'center' }}
-        sx={{ mb: 2 }}
-      >
+        sx={{
+          alignItems: { xs: 'flex-start', sm: 'center' },
+          mb: 2
+        }}>
         <BackButton onClick={onBack} />
         <Box sx={{ flex: 1 }}>
           <Typography variant="h6" sx={{ lineHeight: 1.2 }}>
             Raw payloads
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              fontFamily: 'monospace'
+            }}>
             {deviceId}
           </Typography>
         </Box>
@@ -148,12 +154,24 @@ function RawPayloadsView({ deviceId, onBack }: RawPayloadsViewProps) {
           <CircularProgress />
         </Box>
       ) : payloads.length === 0 ? (
-        <Typography variant="body2" color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+            py: 4,
+            textAlign: 'center'
+          }}>
           No raw payloads recorded for this sensor.
         </Typography>
       ) : (
         <>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+          <Typography
+            variant="caption"
+            sx={{
+              color: "text.secondary",
+              display: 'block',
+              mb: 1
+            }}>
             Showing {payloads.length} most recent payload{payloads.length === 1 ? '' : 's'} (max {PAYLOAD_LIMIT}).
           </Typography>
           <TableContainer>
@@ -182,7 +200,9 @@ function RawPayloadsView({ deviceId, onBack }: RawPayloadsViewProps) {
                       {payload.rssi != null ? `${payload.rssi} dBm` : '-'}
                     </TableCell>
                     <TableCell sx={{ maxWidth: 380 }}>
-                      <Stack direction="row" spacing={0.5} alignItems="center">
+                      <Stack direction="row" spacing={0.5} sx={{
+                        alignItems: "center"
+                      }}>
                         <Tooltip title={payload.payloadHex} placement="top">
                           <Box
                             component="span"

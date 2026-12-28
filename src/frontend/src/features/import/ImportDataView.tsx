@@ -293,7 +293,12 @@ function ImportDataView() {
       <Typography variant="h4" sx={{ mb: 0.75 }}>
         Import Data
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+      <Typography
+        variant="body2"
+        sx={{
+          color: "text.secondary",
+          mb: 3
+        }}>
         Upload a CSV, JSON or XML file with sensor and gateway data.
       </Typography>
 
@@ -316,7 +321,9 @@ function ImportDataView() {
           <Typography variant="body1" sx={{ mb: 0.5 }}>
             Drag and drop a file here, or click to browse
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{
+            color: "text.secondary"
+          }}>
             Supported formats: .csv, .json, .xml
           </Typography>
           <input
@@ -344,9 +351,17 @@ function ImportDataView() {
       {/* Mapping UI */}
       {fileData && (
         <Box sx={{ mt: 3 }}>
-          <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{
+              alignItems: "center",
+              mb: 2
+            }}>
             <Chip label={fileName} variant="outlined" onDelete={() => { setFileData(null); setFileName(null); }} />
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{
+              color: "text.secondary"
+            }}>
               {fileData.rows.length} row{fileData.rows.length === 1 ? '' : 's'} · {fileData.columns.length} column{fileData.columns.length === 1 ? '' : 's'}
             </Typography>
           </Stack>
@@ -410,7 +425,14 @@ function ImportDataView() {
             />
 
             {uniqueIdColumn && (
-              <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+              <Stack
+                direction="row"
+                spacing={1.5}
+                useFlexGap
+                sx={{
+                  alignItems: "center",
+                  flexWrap: "wrap"
+                }}>
                 <Chip label={`${preview.toInsert} to insert`} color="success" size="small" variant="outlined" />
                 <Chip label={`${preview.toUpdate} to update`} color="primary" size="small" variant="outlined" />
                 {replaceMode && (

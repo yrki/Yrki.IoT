@@ -39,11 +39,13 @@ function LoginDialog({ open, onClose, onSubmit }: LoginDialogProps) {
       onClose={handleClose}
       fullWidth
       maxWidth="xs"
-      PaperProps={{
-        sx: {
-          backgroundColor: 'background.paper',
-          borderRadius: '6px',
-        },
+      slotProps={{
+        paper: {
+          sx: {
+            backgroundColor: 'background.paper',
+            borderRadius: '6px',
+          },
+        }
       }}
     >
       <Box component="form" onSubmit={handleSubmit}>

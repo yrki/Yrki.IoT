@@ -49,6 +49,11 @@ import {
 } from '../../api/api';
 import type { StoreyInfo as PanelStoreyInfo, RoomInfo as PanelRoomInfo } from './BimSidePanel';
 
+// The scene was tuned before three.js r152/r155 changed its color and light defaults.
+// Keep unmanaged colors, and scale light intensities by PI, to preserve the look.
+THREE.ColorManagement.enabled = false;
+const LIGHT_SCALE = Math.PI;
+
 interface StoreyInfo {
   id: number;
   name: string;
@@ -312,6 +317,7 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     container.appendChild(renderer.domElement);
@@ -331,12 +337,12 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
     controlsRef.current = controls;
 
     // Low ambient so shadows and material colors are visible
-    const ambient = new THREE.AmbientLight(0xffffff, 0.25);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.25 * LIGHT_SCALE);
     scene.add(ambient);
     ambientRef.current = ambient;
 
     // Strong directional for sharp shadows
-    const dir = new THREE.DirectionalLight(0xffffff, 1.2);
+    const dir = new THREE.DirectionalLight(0xffffff, 1.2 * LIGHT_SCALE);
     dir.position.set(80, 120, 60);
     dir.castShadow = true;
     dir.shadow.mapSize.width = 2048;
@@ -352,12 +358,12 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
     dirLightRef.current = dir;
 
     // Fill light from opposite side (softer)
-    const fill = new THREE.DirectionalLight(0xc4d4e0, 0.4);
+    const fill = new THREE.DirectionalLight(0xc4d4e0, 0.4 * LIGHT_SCALE);
     fill.position.set(-40, 30, -50);
     scene.add(fill);
 
     // Hemisphere for subtle sky/ground tint
-    scene.add(new THREE.HemisphereLight(0x87ceeb, 0x444444, 0.3));
+    scene.add(new THREE.HemisphereLight(0x87ceeb, 0x444444, 0.3 * LIGHT_SCALE));
     scene.add(new THREE.GridHelper(200, 100, 0x334155, 0x1e293b));
 
     let animationId: number;
@@ -785,11 +791,11 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
 
   // Sync light sliders
   useEffect(() => {
-    if (ambientRef.current) ambientRef.current.intensity = ambientIntensity;
+    if (ambientRef.current) ambientRef.current.intensity = ambientIntensity * LIGHT_SCALE;
   }, [ambientIntensity]);
 
   useEffect(() => {
-    if (dirLightRef.current) dirLightRef.current.intensity = shadowIntensity;
+    if (dirLightRef.current) dirLightRef.current.intensity = shadowIntensity * LIGHT_SCALE;
   }, [shadowIntensity]);
 
   // Toggle storey visibility
@@ -1004,7 +1010,9 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
             LIGHTING
           </Typography>
           <Stack spacing={0.5} sx={{ mb: 1.5, minWidth: 160 }}>
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} sx={{
+              alignItems: "center"
+            }}>
               <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem', minWidth: 55 }}>
                 Ambient
               </Typography>
@@ -1018,7 +1026,9 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
                 sx={{ flex: 1 }}
               />
             </Stack>
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} sx={{
+              alignItems: "center"
+            }}>
               <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem', minWidth: 55 }}>
                 Shadows
               </Typography>
@@ -1044,7 +1054,9 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
               { key: 'Right drag', action: 'Pan' },
               { key: '← → ↑ ↓', action: 'Pan' },
             ].map(({ key, action }) => (
-              <Stack key={key} direction="row" spacing={1} alignItems="center">
+              <Stack key={key} direction="row" spacing={1} sx={{
+                alignItems: "center"
+              }}>
                 <Typography variant="caption" sx={{ color: 'text.primary', fontWeight: 600, minWidth: 80, fontSize: '0.7rem' }}>
                   {key}
                 </Typography>
@@ -1192,7 +1204,9 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
                 <li {...props} key={opt.id}>
                   <Stack>
                     <Typography variant="body2" sx={{ fontFamily: 'monospace' }}>{opt.uniqueId}</Typography>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{
+                      color: "text.secondary"
+                    }}>
                       {[opt.name, opt.manufacturer, opt.type].filter(Boolean).join(' · ')}
                     </Typography>
                   </Stack>
@@ -1215,7 +1229,9 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
                 onChange={(e) => setNewManufacturer(e.target.value)}
                 required
                 placeholder="e.g. ABB"
-                inputProps={{ minLength: 1 }}
+                slotProps={{
+                  htmlInput: { minLength: 1 }
+                }}
               />
               <TextField
                 label="Name (optional)"
@@ -1251,13 +1267,17 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
       <Dialog open={diffDialogOpen} onClose={() => setDiffDialogOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>BIM model changes detected</DialogTitle>
         <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '16px !important' }}>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{
+            color: "text.secondary"
+          }}>
             The uploaded BIM model differs from the current floor/room structure.
           </Typography>
 
           {structureDiff && structureDiff.newFloors.length > 0 && (
             <Box>
-              <Typography variant="subtitle2" color="success.main">New floors ({structureDiff.newFloors.length})</Typography>
+              <Typography variant="subtitle2" sx={{
+                color: "success.main"
+              }}>New floors ({structureDiff.newFloors.length})</Typography>
               {structureDiff.newFloors.map((f, i) => (
                 <Typography key={i} variant="body2" sx={{ pl: 2 }}>
                   {f.name} — {f.roomCount} room{f.roomCount === 1 ? '' : 's'}
@@ -1268,7 +1288,9 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
 
           {structureDiff && structureDiff.newRooms.length > 0 && (
             <Box>
-              <Typography variant="subtitle2" color="success.main">New rooms ({structureDiff.newRooms.length})</Typography>
+              <Typography variant="subtitle2" sx={{
+                color: "success.main"
+              }}>New rooms ({structureDiff.newRooms.length})</Typography>
               {structureDiff.newRooms.map((r, i) => (
                 <Typography key={i} variant="body2" sx={{ pl: 2 }}>
                   {r.number ? `${r.number} — ` : ''}{r.name} (on {r.floorName})
@@ -1279,7 +1301,9 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
 
           {structureDiff && structureDiff.removedFloors.length > 0 && (
             <Box>
-              <Typography variant="subtitle2" color="error.main">Removed floors ({structureDiff.removedFloors.length})</Typography>
+              <Typography variant="subtitle2" sx={{
+                color: "error.main"
+              }}>Removed floors ({structureDiff.removedFloors.length})</Typography>
               {structureDiff.removedFloors.map((f, i) => (
                 <Typography key={i} variant="body2" sx={{ pl: 2 }}>
                   {f.name} — {f.roomCount} room{f.roomCount === 1 ? '' : 's'} (devices will be kept in the building)
@@ -1290,7 +1314,9 @@ function BimView({ buildingId, onBack, onSwitchToStructure }: BimViewProps) {
 
           {structureDiff && structureDiff.removedRooms.length > 0 && (
             <Box>
-              <Typography variant="subtitle2" color="error.main">Removed rooms ({structureDiff.removedRooms.length})</Typography>
+              <Typography variant="subtitle2" sx={{
+                color: "error.main"
+              }}>Removed rooms ({structureDiff.removedRooms.length})</Typography>
               {structureDiff.removedRooms.map((r, i) => (
                 <Typography key={i} variant="body2" sx={{ pl: 2 }}>
                   {r.name} (on {r.floorName}){r.deviceCount > 0 ? ` — ${r.deviceCount} device${r.deviceCount === 1 ? '' : 's'} will be unassigned` : ''}

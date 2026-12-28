@@ -364,21 +364,34 @@ function ExportDataView() {
       <Typography variant="h4" sx={{ mb: 0.75 }}>
         Export Sensor Readings
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+      <Typography
+        variant="body2"
+        sx={{
+          color: "text.secondary",
+          mb: 3
+        }}>
         Filter by location, manufacturer and device type, then choose columns and date range.
       </Typography>
 
       <Stack spacing={3}>
         {/* Row 1: Format + Date */}
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{
+          alignItems: { md: 'center' }
+        }}>
           <TextField label="Format" select size="small" value={format} onChange={(e) => setFormat(e.target.value as ExportFormat)} sx={{ minWidth: 140 }}>
             <MenuItem value="csv">CSV</MenuItem>
             <MenuItem value="json">JSON</MenuItem>
             <MenuItem value="xml">XML</MenuItem>
           </TextField>
-          <TextField label="Target date" type="date" size="small" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} InputLabelProps={{ shrink: true }} />
-          <TextField label="± slack days" type="number" size="small" value={slackDays} onChange={(e) => setSlackDays(Math.max(0, parseInt(e.target.value) || 0))} inputProps={{ min: 0, max: 365 }} sx={{ width: 120 }} />
-          <Typography variant="caption" color="text.secondary">
+          <TextField label="Target date" type="date" size="small" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} slotProps={{
+            inputLabel: { shrink: true }
+          }} />
+          <TextField label="± slack days" type="number" size="small" value={slackDays} onChange={(e) => setSlackDays(Math.max(0, parseInt(e.target.value) || 0))} sx={{ width: 120 }} slotProps={{
+            htmlInput: { min: 0, max: 365 }
+          }} />
+          <Typography variant="caption" sx={{
+            color: "text.secondary"
+          }}>
             {(() => {
               const t = new Date(targetDate);
               const f = new Date(t); f.setDate(f.getDate() - slackDays);
@@ -397,9 +410,10 @@ function ExportDataView() {
             value={locationFilter}
             onChange={(e) => setLocationFilter(e.target.value)}
             sx={{ minWidth: 240 }}
-            InputLabelProps={{ shrink: true }}
-            SelectProps={{ displayEmpty: true, renderValue: () => selectedLocationName ?? 'All locations' }}
-          >
+            slotProps={{
+              select: { displayEmpty: true, renderValue: () => selectedLocationName ?? 'All locations' },
+              inputLabel: { shrink: true }
+            }}>
             <MenuItem value="">All locations</MenuItem>
             {locationOptions.map(({ location, depth }) => (
               <MenuItem key={location.id} value={location.id} sx={{ pl: 2 + depth * 2 }}>
@@ -415,9 +429,10 @@ function ExportDataView() {
             value={manufacturerFilter}
             onChange={(e) => setManufacturerFilter(e.target.value)}
             sx={{ minWidth: 200 }}
-            InputLabelProps={{ shrink: true }}
-            SelectProps={{ displayEmpty: true, renderValue: () => manufacturerFilter || 'All manufacturers' }}
-          >
+            slotProps={{
+              select: { displayEmpty: true, renderValue: () => manufacturerFilter || 'All manufacturers' },
+              inputLabel: { shrink: true }
+            }}>
             <MenuItem value="">All manufacturers</MenuItem>
             {manufacturers.map((m) => (
               <MenuItem key={m} value={m}>{m}</MenuItem>
@@ -431,9 +446,10 @@ function ExportDataView() {
             value={deviceTypeFilter}
             onChange={(e) => setDeviceTypeFilter(e.target.value)}
             sx={{ minWidth: 200 }}
-            InputLabelProps={{ shrink: true }}
-            SelectProps={{ displayEmpty: true, renderValue: () => deviceTypeFilter || 'All device types' }}
-          >
+            slotProps={{
+              select: { displayEmpty: true, renderValue: () => deviceTypeFilter || 'All device types' },
+              inputLabel: { shrink: true }
+            }}>
             <MenuItem value="">All device types</MenuItem>
             {deviceTypes.map((t) => (
               <MenuItem key={t} value={t}>{t}</MenuItem>
@@ -441,7 +457,9 @@ function ExportDataView() {
           </TextField>
         </Stack>
 
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{
+          color: "text.secondary"
+        }}>
           {filteredSensors.length} sensor{filteredSensors.length === 1 ? '' : 's'} match
           {selectedLocationName && ` · ${selectedLocationName}`}
           {manufacturerFilter && ` · ${manufacturerFilter}`}
@@ -450,7 +468,13 @@ function ExportDataView() {
 
         {/* Column selection */}
         <Box>
-          <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              alignItems: "center",
+              mb: 1
+            }}>
             <Typography variant="subtitle2">Output columns</Typography>
             {loadingReadingTypes && <CircularProgress size={14} />}
           </Stack>
@@ -527,7 +551,9 @@ function ExportDataView() {
         {result && <Alert severity="success" onClose={() => setResult(null)}>{result}</Alert>}
 
         {/* Export */}
-        <Stack direction="row" spacing={2} alignItems="center">
+        <Stack direction="row" spacing={2} sx={{
+          alignItems: "center"
+        }}>
           <Button
             variant="contained"
             startIcon={exporting ? <CircularProgress size={16} color="inherit" /> : <DownloadRoundedIcon />}
@@ -536,7 +562,9 @@ function ExportDataView() {
           >
             {exporting ? 'Exporting...' : `Export as ${format.toUpperCase()}`}
           </Button>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{
+            color: "text.secondary"
+          }}>
             {filteredSensors.length} sensor{filteredSensors.length === 1 ? '' : 's'} · {selectedReadingTypes.length} reading type{selectedReadingTypes.length === 1 ? '' : 's'}
           </Typography>
         </Stack>

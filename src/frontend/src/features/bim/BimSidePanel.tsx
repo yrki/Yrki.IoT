@@ -230,7 +230,9 @@ function BimSidePanel({
                 </ListItemIcon>
                 <ListItemText
                   primary={storey.name}
-                  primaryTypographyProps={{ fontSize: '0.85rem', fontWeight: 600 }}
+                  slotProps={{
+                    primary: { sx: { fontSize: '0.85rem', fontWeight: 600 } }
+                  }}
                 />
                 {storeyDeviceCount > 0 && (
                   <Chip label={storeyDeviceCount} size="small" sx={{ height: 18, fontSize: '0.7rem' }} />
@@ -299,10 +301,11 @@ function BimSidePanel({
                         </ListItemIcon>
                         <ListItemText
                           primary={room.name}
-                          primaryTypographyProps={{
-                            fontSize: '0.78rem',
-                            color: hasDevices ? 'text.primary' : 'text.secondary',
-                            noWrap: true,
+                          slotProps={{
+                            primary: {
+                              noWrap: true,
+                              sx: { fontSize: '0.78rem', color: hasDevices ? 'text.primary' : 'text.secondary' },
+                            }
                           }}
                         />
                         {hasDevices && (
@@ -429,9 +432,13 @@ function BimSidePanel({
 
         {storeys.length === 0 && (
           <Box sx={{ p: 3, textAlign: 'center' }}>
-            <Typography variant="body2" color="text.secondary">No floors yet</Typography>
+            <Typography variant="body2" sx={{
+              color: "text.secondary"
+            }}>No floors yet</Typography>
             {onAddFloor && (
-              <Typography variant="caption" color="text.disabled">
+              <Typography variant="caption" sx={{
+                color: "text.disabled"
+              }}>
                 Click + to add a floor.
               </Typography>
             )}

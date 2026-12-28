@@ -177,7 +177,13 @@ function LocationsView({ onNavigateToLiveView, onNavigateToSensorList }: Locatio
             }}
           >
             <TableCell>
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ pl: depth * 3 }}>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  alignItems: "center",
+                  pl: depth * 3
+                }}>
                 <IconButton
                   size="small"
                   onClick={() => toggleExpanded(location.id)}
@@ -209,7 +215,9 @@ function LocationsView({ onNavigateToLiveView, onNavigateToSensorList }: Locatio
               <Chip label={totalDevices} size="small" variant="outlined" />
             </TableCell>
             <TableCell>
-              <Stack direction="row" spacing={0.5} alignItems="center">
+              <Stack direction="row" spacing={0.5} sx={{
+                alignItems: "center"
+              }}>
                 <Tooltip title={totalDevices > 0 ? 'Show sensors in this location' : 'No sensors at this location'}>
                   <span>
                     <Button
@@ -285,10 +293,11 @@ function LocationsView({ onNavigateToLiveView, onNavigateToSensorList }: Locatio
         <Stack
           direction={{ xs: 'column', lg: 'row' }}
           spacing={2}
-          alignItems={{ xs: 'stretch', lg: 'center' }}
-          justifyContent="space-between"
-          sx={{ mb: 3 }}
-        >
+          sx={{
+            alignItems: { xs: 'stretch', lg: 'center' },
+            justifyContent: "space-between",
+            mb: 3
+          }}>
           <Box>
             <Typography variant="h4" sx={{ mb: 0.75 }}>
               Locations
@@ -303,12 +312,14 @@ function LocationsView({ onNavigateToLiveView, onNavigateToSensorList }: Locatio
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               sx={{ minWidth: { sm: 280 } }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchRoundedIcon sx={{ color: 'text.secondary' }} />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchRoundedIcon sx={{ color: 'text.secondary' }} />
+                    </InputAdornment>
+                  ),
+                }
               }}
             />
             <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => openCreateDialog()}>
@@ -317,7 +328,14 @@ function LocationsView({ onNavigateToLiveView, onNavigateToSensorList }: Locatio
           </Stack>
         </Stack>
 
-        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 2.5 }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          useFlexGap
+          sx={{
+            flexWrap: "wrap",
+            mb: 2.5
+          }}>
           <Chip label={`${visibleCount} location${visibleCount === 1 ? '' : 's'}`} />
         </Stack>
 
@@ -393,8 +411,10 @@ function LocationsView({ onNavigateToLiveView, onNavigateToSensorList }: Locatio
               onChange={(e) => setFormLatitude(e.target.value)}
               onPaste={(e) => handleCoordinatePaste(e, setFormLatitude, setFormLongitude)}
               type="number"
-              inputProps={{ step: 'any' }}
               fullWidth
+              slotProps={{
+                htmlInput: { step: 'any' }
+              }}
             />
             <TextField
               label="Longitude"
@@ -402,8 +422,10 @@ function LocationsView({ onNavigateToLiveView, onNavigateToSensorList }: Locatio
               onChange={(e) => setFormLongitude(e.target.value)}
               onPaste={(e) => handleCoordinatePaste(e, setFormLatitude, setFormLongitude)}
               type="number"
-              inputProps={{ step: 'any' }}
               fullWidth
+              slotProps={{
+                htmlInput: { step: 'any' }
+              }}
             />
           </Stack>
           <TextField
@@ -419,16 +441,26 @@ function LocationsView({ onNavigateToLiveView, onNavigateToSensorList }: Locatio
               </MenuItem>
             ))}
           </TextField>
-          <Stack direction="row" spacing={2} alignItems="center">
+          <Stack direction="row" spacing={2} sx={{
+            alignItems: "center"
+          }}>
             <TextField
               label="Color"
               type="color"
               value={formColor || '#3b82f6'}
               onChange={(e) => setFormColor(e.target.value)}
               sx={{ width: 120, '& input[type=color]': { p: 0.5, height: 36, cursor: 'pointer' } }}
-              InputLabelProps={{ shrink: true }}
+              slotProps={{
+                inputLabel: { shrink: true }
+              }}
             />
-            <Stack direction="row" spacing={1} alignItems="center" sx={{ flex: 1 }}>
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{
+                alignItems: "center",
+                flex: 1
+              }}>
               <Box
                 sx={{
                   width: 28,
@@ -442,7 +474,12 @@ function LocationsView({ onNavigateToLiveView, onNavigateToSensorList }: Locatio
                   backgroundSize: '10px 10px',
                 }}
               />
-              <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: "text.secondary",
+                  flex: 1
+                }}>
                 {formColor ? formColor : 'Auto color from location id'}
               </Typography>
               {formColor && (

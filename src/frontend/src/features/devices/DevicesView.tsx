@@ -104,10 +104,11 @@ function DevicesView() {
         <Stack
           direction={{ xs: 'column', lg: 'row' }}
           spacing={2}
-          alignItems={{ xs: 'stretch', lg: 'center' }}
-          justifyContent="space-between"
-          sx={{ mb: 3 }}
-        >
+          sx={{
+            alignItems: { xs: 'stretch', lg: 'center' },
+            justifyContent: "space-between",
+            mb: 3
+          }}>
           <Box>
             <Typography variant="h4" sx={{ mb: 0.75 }}>
               Devices
@@ -122,12 +123,14 @@ function DevicesView() {
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               sx={{ minWidth: { sm: 320 } }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchRoundedIcon sx={{ color: 'text.secondary' }} />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchRoundedIcon sx={{ color: 'text.secondary' }} />
+                    </InputAdornment>
+                  ),
+                }
               }}
             />
             <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => setDialogOpen(true)}>
@@ -136,7 +139,14 @@ function DevicesView() {
           </Stack>
         </Stack>
 
-        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 2.5 }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          useFlexGap
+          sx={{
+            flexWrap: "wrap",
+            mb: 2.5
+          }}>
           <Chip label={`${filteredDevices.length} device${filteredDevices.length === 1 ? '' : 's'}`} />
         </Stack>
 

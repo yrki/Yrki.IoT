@@ -171,27 +171,32 @@ function UsersView() {
       <Stack
         direction={{ xs: 'column', lg: 'row' }}
         spacing={2}
-        alignItems={{ xs: 'stretch', lg: 'center' }}
-        justifyContent="space-between"
-        sx={{ mb: 3 }}
-      >
+        sx={{
+          alignItems: { xs: 'stretch', lg: 'center' },
+          justifyContent: "space-between",
+          mb: 3
+        }}>
         <Box>
           <Typography variant="h4" sx={{ mb: 0.75 }}>
             Users
           </Typography>
         </Box>
-        <Stack direction="row" spacing={2} alignItems="center">
+        <Stack direction="row" spacing={2} sx={{
+          alignItems: "center"
+        }}>
           <TextField
             placeholder="Search users"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             sx={{ minWidth: { sm: 260 } }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchRoundedIcon sx={{ color: 'text.secondary' }} />
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchRoundedIcon sx={{ color: 'text.secondary' }} />
+                  </InputAdornment>
+                ),
+              }
             }}
           />
           <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={openCreateDialog}>
@@ -264,7 +269,9 @@ function UsersView() {
                 <TableCell>{formatDateTime(user.createdAtUtc)}</TableCell>
                 <TableCell>{formatDateTime(user.lastLoginAtUtc)}</TableCell>
                 <TableCell align="right">
-                  <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                  <Stack direction="row" spacing={0.5} sx={{
+                    justifyContent: "flex-end"
+                  }}>
                     <IconButton size="small" aria-label={`Edit ${user.email}`} onClick={() => openEditDialog(user)}>
                       <EditRoundedIcon fontSize="small" />
                     </IconButton>

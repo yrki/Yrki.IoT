@@ -136,9 +136,11 @@ function EditGatewayDialog({ gateway, locations, open, onClose, onSaved }: EditG
               onChange={(e) => setLatitude(e.target.value)}
               onPaste={(e) => handleCoordinatePaste(e, setLatitude, setLongitude)}
               type="number"
-              inputProps={{ step: 'any' }}
               fullWidth
               size="small"
+              slotProps={{
+                htmlInput: { step: 'any' }
+              }}
             />
             <TextField
               label="Longitude"
@@ -146,9 +148,11 @@ function EditGatewayDialog({ gateway, locations, open, onClose, onSaved }: EditG
               onChange={(e) => setLongitude(e.target.value)}
               onPaste={(e) => handleCoordinatePaste(e, setLatitude, setLongitude)}
               type="number"
-              inputProps={{ step: 'any' }}
               fullWidth
               size="small"
+              slotProps={{
+                htmlInput: { step: 'any' }
+              }}
             />
           </Stack>
           <FormControl fullWidth size="small">
@@ -506,7 +510,13 @@ function GatewayView({ gatewayId, onBack, onNavigateToSensor }: GatewayViewProps
           boxShadow: '0 28px 80px rgba(0, 0, 0, 0.24)',
         }}
       >
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ xs: 'stretch', md: 'center' }} sx={{ mb: 3 }}>
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          spacing={1.5}
+          sx={{
+            alignItems: { xs: 'stretch', md: 'center' },
+            mb: 3
+          }}>
           <BackButton onClick={onBack} />
           <Box sx={{ flex: 1 }}>
             <Typography variant="h4" sx={{ mb: 0.75 }}>
@@ -529,12 +539,14 @@ function GatewayView({ gatewayId, onBack, onNavigateToSensor }: GatewayViewProps
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             sx={{ minWidth: { sm: 280 } }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchRoundedIcon sx={{ color: 'text.secondary' }} />
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchRoundedIcon sx={{ color: 'text.secondary' }} />
+                  </InputAdornment>
+                ),
+              }
             }}
           />
         </Stack>
@@ -552,7 +564,9 @@ function GatewayView({ gatewayId, onBack, onNavigateToSensor }: GatewayViewProps
             <Typography variant="subtitle2" sx={{ mb: 1, color: 'text.secondary' }}>
               Last known position
             </Typography>
-            <Stack direction="row" spacing={3} flexWrap="wrap">
+            <Stack direction="row" spacing={3} sx={{
+              flexWrap: "wrap"
+            }}>
               <Typography variant="body2">
                 Lat: <strong>{latestPosition.latitude.toFixed(6)}</strong>
               </Typography>
@@ -580,7 +594,13 @@ function GatewayView({ gatewayId, onBack, onNavigateToSensor }: GatewayViewProps
             borderColor: 'rgba(255,255,255,0.06)',
           }}
         >
-          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: "center",
+              justifyContent: "space-between",
+              mb: 1
+            }}>
             <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
               Activity timeline
             </Typography>
@@ -599,7 +619,14 @@ function GatewayView({ gatewayId, onBack, onNavigateToSensor }: GatewayViewProps
           <ActivityTimeline data={activityData} hours={activityHours} />
         </Paper>
 
-        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 2.5 }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          useFlexGap
+          sx={{
+            flexWrap: "wrap",
+            mb: 2.5
+          }}>
           <Chip label={`${filteredSensors.length} sensor${filteredSensors.length === 1 ? '' : 's'}`} />
         </Stack>
 
@@ -711,7 +738,14 @@ function GatewayView({ gatewayId, onBack, onNavigateToSensor }: GatewayViewProps
             boxShadow: '0 28px 80px rgba(0, 0, 0, 0.24)',
           }}
         >
-          <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{
+              alignItems: "center",
+              justifyContent: "space-between",
+              mb: 2
+            }}>
             <Box>
               <Typography variant="h5" sx={{ mb: 0.5 }}>
                 Drive-by route

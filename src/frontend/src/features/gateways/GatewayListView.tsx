@@ -253,10 +253,11 @@ function GatewayListView({ onNavigateToGateway }: GatewayListViewProps) {
       <Stack
         direction={{ xs: 'column', lg: 'row' }}
         spacing={2}
-        alignItems={{ xs: 'stretch', lg: 'center' }}
-        justifyContent="space-between"
-        sx={{ mb: 3 }}
-      >
+        sx={{
+          alignItems: { xs: 'stretch', lg: 'center' },
+          justifyContent: "space-between",
+          mb: 3
+        }}>
         <Box>
           <Typography variant="h4" sx={{ mb: 0.75 }}>
             Gateways
@@ -270,17 +271,26 @@ function GatewayListView({ onNavigateToGateway }: GatewayListViewProps) {
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
           sx={{ minWidth: { sm: 320 } }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchRoundedIcon sx={{ color: 'text.secondary' }} />
-              </InputAdornment>
-            ),
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchRoundedIcon sx={{ color: 'text.secondary' }} />
+                </InputAdornment>
+              ),
+            }
           }}
         />
       </Stack>
 
-      <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 2.5 }}>
+      <Stack
+        direction="row"
+        spacing={1}
+        useFlexGap
+        sx={{
+          flexWrap: "wrap",
+          mb: 2.5
+        }}>
         <Chip label={`${filteredGateways.length} gateway${filteredGateways.length === 1 ? '' : 's'}`} />
       </Stack>
 
@@ -331,7 +341,9 @@ function GatewayListView({ onNavigateToGateway }: GatewayListViewProps) {
                 onClick={() => onNavigateToGateway(gateway.uniqueId)}
               >
                 <TableCell>
-                  <Stack direction="row" spacing={1.25} alignItems="center">
+                  <Stack direction="row" spacing={1.25} sx={{
+                    alignItems: "center"
+                  }}>
                     <Tooltip title={getActivityLabel(gateway.lastContact, currentTime)}>
                       <Box
                         sx={{

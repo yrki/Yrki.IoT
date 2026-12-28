@@ -200,17 +200,28 @@ function BuildingsListView({ onNavigateToBuilding }: BuildingsListViewProps) {
           boxShadow: '0 28px 80px rgba(0, 0, 0, 0.24)',
         }}
       >
-        <Stack direction={{ xs: 'column', lg: 'row' }} spacing={2} alignItems={{ lg: 'center' }} justifyContent="space-between" sx={{ mb: 3 }}>
+        <Stack
+          direction={{ xs: 'column', lg: 'row' }}
+          spacing={2}
+          sx={{
+            alignItems: { lg: 'center' },
+            justifyContent: "space-between",
+            mb: 3
+          }}>
           <Typography variant="h4">Buildings</Typography>
-          <Stack direction="row" spacing={1.5} alignItems="center">
+          <Stack direction="row" spacing={1.5} sx={{
+            alignItems: "center"
+          }}>
             <TextField
               placeholder="Search buildings..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               size="small"
               sx={{ minWidth: { sm: 280 } }}
-              InputProps={{
-                startAdornment: <InputAdornment position="start"><SearchRoundedIcon sx={{ color: 'text.secondary' }} /></InputAdornment>,
+              slotProps={{
+                input: {
+                  startAdornment: <InputAdornment position="start"><SearchRoundedIcon sx={{ color: 'text.secondary' }} /></InputAdornment>,
+                }
               }}
             />
             <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={openCreate}>
@@ -289,12 +300,16 @@ function BuildingsListView({ onNavigateToBuilding }: BuildingsListViewProps) {
             <TextField
               label="Latitude" value={formLat} onChange={(e) => setFormLat(e.target.value)}
               onPaste={(e) => handleCoordinatePaste(e, setFormLat, setFormLng)}
-              type="number" inputProps={{ step: 'any' }} fullWidth
+              type="number" fullWidth slotProps={{
+              htmlInput: { step: 'any' }
+            }}
             />
             <TextField
               label="Longitude" value={formLng} onChange={(e) => setFormLng(e.target.value)}
               onPaste={(e) => handleCoordinatePaste(e, setFormLat, setFormLng)}
-              type="number" inputProps={{ step: 'any' }} fullWidth
+              type="number" fullWidth slotProps={{
+              htmlInput: { step: 'any' }
+            }}
             />
           </Stack>
 
@@ -303,12 +318,14 @@ function BuildingsListView({ onNavigateToBuilding }: BuildingsListViewProps) {
             select
             value={formLocationId}
             onChange={(e) => setFormLocationId(e.target.value)}
-            InputLabelProps={{ shrink: true }}
-            SelectProps={{ displayEmpty: true, renderValue: (v) => {
-              if (!v) return 'None';
-              return locations.find((l) => l.id === v)?.name ?? 'None';
-            }}}
-          >
+            slotProps={{
+              select: { displayEmpty: true, renderValue: (v) => {
+                if (!v) return 'None';
+                return locations.find((l) => l.id === v)?.name ?? 'None';
+              }},
+
+              inputLabel: { shrink: true }
+            }}>
             <MenuItem value="">None</MenuItem>
             {locationOptions.map(({ location, depth }) => (
               <MenuItem key={location.id} value={location.id} sx={{ pl: 2 + depth * 2 }}>
@@ -335,22 +352,38 @@ function BuildingsListView({ onNavigateToBuilding }: BuildingsListViewProps) {
             }}
           >
             {ifcFile ? (
-              <Stack direction="row" spacing={1} alignItems="center" justifyContent="center">
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  alignItems: "center",
+                  justifyContent: "center"
+                }}>
                 <CheckCircleRoundedIcon sx={{ color: 'success.main' }} />
                 <Typography variant="body2">{ifcFile.name} ({(ifcFile.size / 1024 / 1024).toFixed(1)} MB)</Typography>
                 <Button size="small" onClick={(e) => { e.stopPropagation(); setIfcFile(null); }}>Clear</Button>
               </Stack>
             ) : editing?.ifcFileName ? (
-              <Stack spacing={0.5} alignItems="center">
+              <Stack spacing={0.5} sx={{
+                alignItems: "center"
+              }}>
                 <CheckCircleRoundedIcon sx={{ color: 'success.main' }} />
-                <Typography variant="body2" color="text.secondary">IFC model uploaded</Typography>
-                <Typography variant="caption" color="text.secondary">Drop a new .ifc file here to replace</Typography>
+                <Typography variant="body2" sx={{
+                  color: "text.secondary"
+                }}>IFC model uploaded</Typography>
+                <Typography variant="caption" sx={{
+                  color: "text.secondary"
+                }}>Drop a new .ifc file here to replace</Typography>
               </Stack>
             ) : (
-              <Stack spacing={0.5} alignItems="center">
+              <Stack spacing={0.5} sx={{
+                alignItems: "center"
+              }}>
                 <UploadFileRoundedIcon sx={{ fontSize: 32, color: 'text.secondary' }} />
                 <Typography variant="body2">Drag and drop an .ifc file, or click to browse</Typography>
-                <Typography variant="caption" color="text.secondary">Optional — you can upload later</Typography>
+                <Typography variant="caption" sx={{
+                  color: "text.secondary"
+                }}>Optional — you can upload later</Typography>
               </Stack>
             )}
             <input
