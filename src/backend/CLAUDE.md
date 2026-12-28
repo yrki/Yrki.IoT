@@ -39,7 +39,7 @@ backend/
 
 ## Key Technologies
 
-- .NET 10, C# — target runtime
+- .NET 11, C# — target runtime
 - ASP.NET Core — Web API host
 - Entity Framework Core — PostgreSQL via Npgsql
 - EasyNetQ — RabbitMQ messaging

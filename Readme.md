@@ -23,7 +23,7 @@ The solution focuses on wireless M-Bus payloads transported through MQTT, with a
 
 ## Tech stack
 
-- Backend: .NET 10, ASP.NET Core, EF Core, MassTransit, SignalR
+- Backend: .NET 11, ASP.NET Core, EF Core, MassTransit, SignalR
 - Frontend: React 19, TypeScript, Vite, MUI, Recharts
 - Database: PostgreSQL 17 with TimescaleDB (compression, continuous aggregates, retention)
 - Messaging: RabbitMQ

@@ -108,9 +108,9 @@ public class ForecastQueryHandler(
 
             return result.Forecast.Select(p => new ForecastPointResponse(
                 DateTimeOffset.Parse(p.Ds),
-                (decimal)p.Yhat,
-                (decimal)p.YhatLower,
-                (decimal)p.YhatUpper)).ToList();
+                p.Yhat.ToMeasurementDecimal(),
+                p.YhatLower.ToMeasurementDecimal(),
+                p.YhatUpper.ToMeasurementDecimal())).ToList();
         }
         catch (Exception ex)
         {
