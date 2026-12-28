@@ -18,6 +18,7 @@ import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import { useFullscreen } from '../../components/useFullscreen';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import '../../components/maplibreWorker';
 import {
   GatewayPositionDto,
   SensorListItemDto,

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Box, Button, FormControl, InputLabel, MenuItem, Select, Snackbar, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import '../../components/maplibreWorker';
 import {
   assignDevicesToLocation,
   BuildingDto,
