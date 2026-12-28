@@ -128,9 +128,14 @@ else
   fi
 fi
 
-rsync -avz \
-  volumes/mosquitto/config/ \
-  "${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_DIR}/volumes/mosquitto/config/"
+# Not tracked in git, so it is missing when deploying from CI
+if [[ -d volumes/mosquitto/config ]]; then
+  rsync -avz \
+    volumes/mosquitto/config/ \
+    "${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_DIR}/volumes/mosquitto/config/"
+else
+  printf '  %sNo local Mosquitto config — keeping the one on remote.%s\n' "${DIM}" "${RESET}"
+fi
 
 # --- Start ---
 print_step "Starting services on remote..."
