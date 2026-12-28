@@ -36,6 +36,7 @@ import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, Cell } from 'recharts';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import '../../components/maplibreWorker';
 import {
   GatewayActivityBucketDto,
   GatewayPositionDto,
