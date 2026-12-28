@@ -1,28 +1,28 @@
 <Project Sdk="Microsoft.NET.Sdk.Worker">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>Yrki.Iot.Service</UserSecretsId>
     <EnableSdkContainerSupport>true</EnableSdkContainerSupport>
     <ContainerRepository>yrkiiot-service</ContainerRepository>
     <ContainerImageTag>latest</ContainerImageTag>
-    <ContainerBaseImage>mcr.microsoft.com/dotnet/runtime:10.0-alpine</ContainerBaseImage>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/runtime:11.0-alpine</ContainerBaseImage>
     <ContainerRuntimeIdentifier>linux-musl-x64</ContainerRuntimeIdentifier>
     <ContainerImageFormat>Docker</ContainerImageFormat>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="EasyNetQ" Version="8.1.2" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.6" />
-    <PackageReference Include="MQTTnet" Version="5.1.0.1559" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.1" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.6" />
-    <PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0" />
-    <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
-    <PackageReference Include="Serilog.Extensions.Logging" Version="10.0.0" />
-    <PackageReference Include="Serilog.Settings.Configuration" Version="10.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.6" />
+    <PackageReference Include="EasyNetQ" Version="8.1.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
+    <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="11.0.1" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
+    <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.1" />
+    <PackageReference Include="Serilog.Settings.Configuration" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Core/Core.csproj" />

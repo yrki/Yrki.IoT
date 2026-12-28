@@ -92,6 +92,7 @@ public class DatabaseContext : DbContext
             entity.Property(r => r.DeviceId).HasColumnName("device_id");
             entity.Property(r => r.Manufacturer).HasColumnName("manufacturer");
             entity.Property(r => r.GatewayId).HasColumnName("gateway_id");
+            entity.Property(r => r.Receiver).HasColumnName("receiver");
             entity.Property(r => r.Rssi).HasColumnName("rssi");
             entity.Property(r => r.Error).HasColumnName("error");
             entity.HasIndex(r => r.ReceivedAt);
@@ -106,6 +107,7 @@ public class DatabaseContext : DbContext
             entity.Property(r => r.SensorType).HasColumnName("sensor_type").IsRequired();
             entity.Property(r => r.Manufacturer).HasColumnName("manufacturer");
             entity.Property(r => r.GatewayId).HasColumnName("gateway_id");
+            entity.Property(r => r.Receiver).HasColumnName("receiver");
             entity.Property(r => r.Rssi).HasColumnName("rssi");
             entity.Property(r => r.Value).HasColumnName("value");
             entity.HasIndex(r => r.GatewayId);
@@ -116,6 +118,7 @@ public class DatabaseContext : DbContext
             entity.HasKey(r => r.Id);
             entity.Property(r => r.GatewayUniqueId).HasColumnName("gateway_unique_id").IsRequired();
             entity.Property(r => r.SensorUniqueId).HasColumnName("sensor_unique_id").IsRequired();
+            entity.Property(r => r.Receiver).HasColumnName("receiver");
             entity.Property(r => r.Rssi).HasColumnName("rssi");
             entity.Property(r => r.ReceivedAt).HasColumnName("received_at");
             entity.HasIndex(r => r.GatewayUniqueId);

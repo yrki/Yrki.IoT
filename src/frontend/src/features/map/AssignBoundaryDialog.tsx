@@ -92,7 +92,9 @@ function AssignBoundaryDialog({
       <DialogTitle>Assign drawn area to location</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 0.5 }}>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{
+            color: "text.secondary"
+          }}>
             {enclosedDeviceCount === 1
               ? '1 sensor inside the drawn area will be assigned to the chosen location.'
               : `${enclosedDeviceCount} sensors inside the drawn area will be assigned to the chosen location.`}

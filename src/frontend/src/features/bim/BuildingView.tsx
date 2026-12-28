@@ -30,7 +30,9 @@ function BuildingView({ buildingId, onBack }: BuildingViewProps) {
     return (
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 2 }}>
         <CircularProgress size={24} />
-        <Typography color="text.secondary">Loading building...</Typography>
+        <Typography sx={{
+          color: "text.secondary"
+        }}>Loading building...</Typography>
       </Box>
     );
   }

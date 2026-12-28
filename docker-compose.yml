@@ -49,7 +49,7 @@ services:
       retries: 5
 
   api:
-    image: mcr.microsoft.com/dotnet/sdk:10.0-alpine
+    image: mcr.microsoft.com/dotnet/sdk:11.0-alpine
     working_dir: /workspace
     volumes:
       - .:/workspace
@@ -81,7 +81,7 @@ services:
         condition: service_healthy
 
   service:
-    image: mcr.microsoft.com/dotnet/sdk:10.0-alpine
+    image: mcr.microsoft.com/dotnet/sdk:11.0-alpine
     working_dir: /workspace
     volumes:
       - .:/workspace
@@ -105,6 +105,7 @@ services:
       Mqtt__Host: mosquitto
       Mqtt__Port: 1883
       Mqtt__Topic: wmbus/raw
+      Mqtt__LoRaTopic: lora/raw
       Api__BaseUrl: http://api:8080
       Encryption__MasterKey: ${ENCRYPTION_MASTER_KEY:-Ae+/cx56gf9Zg5ECKYl67cOnP4QpiGdQczqrSU7MYbg=}
     depends_on:
@@ -118,7 +119,7 @@ services:
         condition: service_started
 
   simulator:
-    image: mcr.microsoft.com/dotnet/sdk:10.0-alpine
+    image: mcr.microsoft.com/dotnet/sdk:11.0-alpine
     working_dir: /workspace
     volumes:
       - .:/workspace

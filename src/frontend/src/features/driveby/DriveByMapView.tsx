@@ -16,7 +16,7 @@ import FullscreenRoundedIcon from '@mui/icons-material/FullscreenRounded';
 import FullscreenExitRoundedIcon from '@mui/icons-material/FullscreenExitRounded';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import { useFullscreen } from '../../components/useFullscreen';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   GatewayPositionDto,
@@ -355,13 +355,15 @@ function DriveByMapView() {
         anchor="left"
         open={drawerOpen && !fullscreen}
         onClose={() => setDrawerOpen(false)}
-        PaperProps={{
-          sx: {
-            width: 260,
-            backgroundColor: 'rgba(36, 42, 51, 0.97)',
-            borderRight: '1px solid rgba(255,255,255,0.08)',
-            p: 2.5,
-          },
+        slotProps={{
+          paper: {
+            sx: {
+              width: 260,
+              backgroundColor: 'rgba(36, 42, 51, 0.97)',
+              borderRight: '1px solid rgba(255,255,255,0.08)',
+              p: 2.5,
+            },
+          }
         }}
       >
         <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 700 }}>
@@ -411,15 +413,21 @@ function DriveByMapView() {
           Legend
         </Typography>
         <Stack spacing={1}>
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{
+            alignItems: "center"
+          }}>
             <Box sx={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: 'rgba(34, 197, 94, 0.9)', border: '1.5px solid rgba(255,255,255,0.7)', flexShrink: 0 }} />
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>Active sensor</Typography>
           </Stack>
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{
+            alignItems: "center"
+          }}>
             <Box sx={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: 'rgba(239, 68, 68, 0.85)', border: '1.5px solid rgba(255,255,255,0.7)', flexShrink: 0 }} />
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>No contact</Typography>
           </Stack>
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{
+            alignItems: "center"
+          }}>
             <Box
               sx={{ width: 16, height: 16, flexShrink: 0 }}
               dangerouslySetInnerHTML={{ __html: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="4" fill="rgba(251,146,60,0.95)"/><path d="M7.5 16.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" fill="white"/><path d="M5.5 11l1.2-3.6a1 1 0 0 1 .95-.7h8.7a1 1 0 0 1 .95.7L18.5 11M5 12.5h14a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>` }}

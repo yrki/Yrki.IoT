@@ -58,35 +58,34 @@ function LeftDrawer({ selectedSection, onSelectSection }: LeftDrawerProps) {
           const active = selectedSection === label;
 
           return (
-          <ListItemButton
-            key={label}
-            onClick={() => onSelectSection(label)}
-            selected={active}
-            sx={{
-              borderRadius: '6px',
-              px: 1.5,
-              py: 1.1,
-              color: active ? 'text.primary' : 'text.secondary',
-              backgroundColor: active ? 'rgba(92, 141, 255, 0.12)' : 'transparent',
-              '&.Mui-selected': {
-                backgroundColor: 'rgba(92, 141, 255, 0.12)',
-              },
-              '&.Mui-selected:hover, &:hover': {
-                backgroundColor: active ? 'rgba(92, 141, 255, 0.16)' : 'rgba(255,255,255,0.04)',
-              },
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 38, color: 'inherit' }}>
-              <Icon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText
-              primary={label}
-              primaryTypographyProps={{
-                fontSize: '0.98rem',
-                fontWeight: active ? 800 : 600,
+            <ListItemButton
+              key={label}
+              onClick={() => onSelectSection(label)}
+              selected={active}
+              sx={{
+                borderRadius: '6px',
+                px: 1.5,
+                py: 1.1,
+                color: active ? 'text.primary' : 'text.secondary',
+                backgroundColor: active ? 'rgba(92, 141, 255, 0.12)' : 'transparent',
+                '&.Mui-selected': {
+                  backgroundColor: 'rgba(92, 141, 255, 0.12)',
+                },
+                '&.Mui-selected:hover, &:hover': {
+                  backgroundColor: active ? 'rgba(92, 141, 255, 0.16)' : 'rgba(255,255,255,0.04)',
+                },
               }}
-            />
-          </ListItemButton>
+            >
+              <ListItemIcon sx={{ minWidth: 38, color: 'inherit' }}>
+                <Icon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText
+                primary={label}
+                slotProps={{
+                  primary: { sx: { fontSize: '0.98rem', fontWeight: active ? 800 : 600 } }
+                }}
+              />
+            </ListItemButton>
           );
         })}
       </List>

@@ -1,3 +1,4 @@
+using Core.Features.SensorData;
 using Yrki.IoT.WMBus.Parser;
 using Yrki.IoT.WMBus.Parser.Manufacturers.Axioma.Payloads;
 using Yrki.IoT.WMBus.Parser.Manufacturers.Lansen.Payloads;
@@ -83,7 +84,7 @@ public static class SensorReadingMapper
                 SensorId = sensorId,
                 Manufacturer = manufacturer,
                 SensorType = m.Type,
-                Value = (decimal)m.Value!.Value
+                Value = m.Value!.Value.ToMeasurementDecimal()
             })
             .ToList();
 }

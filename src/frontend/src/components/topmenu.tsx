@@ -363,7 +363,9 @@ function Topmenu({ currentUser, onLogout }: TopmenuProps) {
 |_   _|  _| '_| |
   |_| |_| |_,_|_|`}</pre>
           <Box sx={{ flexGrow: 1 }} />
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{
+            alignItems: "center"
+          }}>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {currentUser.email}
             </Typography>

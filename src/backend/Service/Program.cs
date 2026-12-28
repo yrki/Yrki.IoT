@@ -51,8 +51,10 @@ try
             services.AddScoped<SensorReadingConsumer>();
             services.AddScoped<SensorReadingReceivedConsumer>();
             services.AddScoped<GatewayPositionConsumer>();
+            services.AddScoped<LoRaReadingConsumer>();
             services.AddHostedService<RabbitMqSubscriptionWorker>();
             services.AddHostedService<MqttWMBusWorker>();
+            services.AddHostedService<MqttLoRaWorker>();
             services.AddHostedService<MqttGatewayWorker>();
             services.AddHostedService<DeviceDiscoveryWorker>();
         })

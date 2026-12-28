@@ -72,11 +72,13 @@ function AddDeviceDialog({ open, onClose, onAddDevice }: AddDeviceDialogProps) {
       onClose={onClose}
       fullWidth
       maxWidth="sm"
-      PaperProps={{
-        sx: {
-          backgroundColor: 'background.paper',
-          borderRadius: '6px',
-        },
+      slotProps={{
+        paper: {
+          sx: {
+            backgroundColor: 'background.paper',
+            borderRadius: '6px',
+          },
+        }
       }}
     >
       <Stack component="form" onSubmit={handleSubmit}>

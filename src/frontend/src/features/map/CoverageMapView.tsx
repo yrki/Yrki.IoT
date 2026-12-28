@@ -12,7 +12,7 @@ import {
   Typography,
 } from '@mui/material';
 import { HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { formatDateTime } from '../../lib/datetime';
 import {
@@ -737,7 +737,9 @@ function CoverageMapView({ onNavigateToSensor, onNavigateToGateway, initialPosit
             { label: 'Poor (-100 dBm)', color: rssiColor(-100) },
             { label: 'Stale (older)', color: staleColor },
           ].map(({ label, color }) => (
-            <Stack key={label} direction="row" spacing={1} alignItems="center">
+            <Stack key={label} direction="row" spacing={1} sx={{
+              alignItems: "center"
+            }}>
               <Box sx={{ width: 20, height: 3, borderRadius: 1, backgroundColor: color, flexShrink: 0 }} />
               <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '10px' }}>
                 {label}
@@ -746,11 +748,15 @@ function CoverageMapView({ onNavigateToSensor, onNavigateToGateway, initialPosit
           ))}
         </Stack>
         <Stack direction="row" spacing={1.5} sx={{ mt: 1, pt: 1, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-          <Stack direction="row" spacing={0.5} alignItems="center">
+          <Stack direction="row" spacing={0.5} sx={{
+            alignItems: "center"
+          }}>
             <Box sx={{ width: 10, height: 10, borderRadius: '2px', backgroundColor: '#3b82f6', border: '1px solid #1d4ed8' }} />
             <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '10px' }}>Gateway</Typography>
           </Stack>
-          <Stack direction="row" spacing={0.5} alignItems="center">
+          <Stack direction="row" spacing={0.5} sx={{
+            alignItems: "center"
+          }}>
             <Box sx={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#22c55e', border: '1px solid #15803d' }} />
             <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '10px' }}>Sensor</Typography>
           </Stack>

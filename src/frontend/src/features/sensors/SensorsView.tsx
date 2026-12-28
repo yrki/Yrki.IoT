@@ -261,7 +261,13 @@ function SensorCard({ sensorType, label, unit, decimals, icon, reading, history,
         boxShadow: '0 28px 80px rgba(0, 0, 0, 0.24)',
       }}
     >
-      <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1.5 }}>
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{
+          alignItems: "center",
+          mb: 1.5
+        }}>
         <Box
           sx={{
             display: 'grid',
@@ -541,9 +547,11 @@ function EditSensorSettingsDialog({
               onChange={(e) => setLatitude(e.target.value)}
               onPaste={(e) => handleCoordinatePaste(e, setLatitude, setLongitude)}
               type="number"
-              inputProps={{ step: 'any' }}
               fullWidth
               size="small"
+              slotProps={{
+                htmlInput: { step: 'any' }
+              }}
             />
             <TextField
               label="Longitude"
@@ -551,9 +559,11 @@ function EditSensorSettingsDialog({
               onChange={(e) => setLongitude(e.target.value)}
               onPaste={(e) => handleCoordinatePaste(e, setLatitude, setLongitude)}
               type="number"
-              inputProps={{ step: 'any' }}
               fullWidth
               size="small"
+              slotProps={{
+                htmlInput: { step: 'any' }
+              }}
             />
           </Stack>
           <TextField
@@ -895,13 +905,21 @@ function SensorsView({ initialSensorId, locationId, locationName, onBack, onNavi
           boxShadow: '0 28px 80px rgba(0, 0, 0, 0.24)',
         }}
       >
-        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 3 }}>
+        <Stack
+          direction="row"
+          spacing={1.5}
+          sx={{
+            alignItems: "center",
+            mb: 3
+          }}>
           {onBack ? <BackButton onClick={onBack} /> : null}
           <Box>
             <Typography variant="h4" sx={{ mb: 0.75 }}>
               {formatSensorHeading(selectedDevice?.name, selectedSensorId)}
             </Typography>
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} sx={{
+              alignItems: "center"
+            }}>
               <Typography variant="body1" sx={{ color: 'text.secondary' }}>
                 {selectedDevice?.locationName ?? locationName ?? 'No location set'}
               </Typography>
@@ -928,7 +946,14 @@ function SensorsView({ initialSensorId, locationId, locationName, onBack, onNavi
               ) : null}
             </Stack>
             {selectedDevice ? (
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={1}
+                useFlexGap
+                sx={{
+                  flexWrap: "wrap",
+                  mt: 1
+                }}>
                 <Chip
                   label={`First reading: ${formatDateTime(selectedDevice.installationDate)}`}
                   size="small"
@@ -988,7 +1013,9 @@ function SensorsView({ initialSensorId, locationId, locationName, onBack, onNavi
           />
         </Stack>
 
-        <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap">
+        <Stack direction="row" spacing={2} useFlexGap sx={{
+          flexWrap: "wrap"
+        }}>
           {activeSensorTypes.map((sensorType) => {
             const config = sensorTypeConfig[sensorType] ?? { ...defaultConfig, label: sensorType };
             return (
@@ -1046,9 +1073,10 @@ function SensorsView({ initialSensorId, locationId, locationName, onBack, onNavi
                 <Stack
                   direction={{ xs: 'column', sm: 'row' }}
                   spacing={1}
-                  alignItems={{ xs: 'flex-start', sm: 'center' }}
-                  justifyContent="space-between"
-                >
+                  sx={{
+                    alignItems: { xs: 'flex-start', sm: 'center' },
+                    justifyContent: "space-between"
+                  }}>
                   <Box>
                     {onNavigateToGateway ? (
                       <Button

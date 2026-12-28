@@ -17,7 +17,7 @@ namespace Core.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.6")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -280,6 +280,10 @@ namespace Core.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("received_at");
 
+                    b.Property<string>("Receiver")
+                        .HasColumnType("text")
+                        .HasColumnName("receiver");
+
                     b.Property<int?>("Rssi")
                         .HasColumnType("integer")
                         .HasColumnName("rssi");
@@ -399,6 +403,10 @@ namespace Core.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("received_at");
 
+                    b.Property<string>("Receiver")
+                        .HasColumnType("text")
+                        .HasColumnName("receiver");
+
                     b.Property<int?>("Rssi")
                         .HasColumnType("integer")
                         .HasColumnName("rssi");
@@ -467,6 +475,10 @@ namespace Core.Migrations
                     b.Property<string>("Manufacturer")
                         .HasColumnType("text")
                         .HasColumnName("manufacturer");
+
+                    b.Property<string>("Receiver")
+                        .HasColumnType("text")
+                        .HasColumnName("receiver");
 
                     b.Property<int?>("Rssi")
                         .HasColumnType("integer")

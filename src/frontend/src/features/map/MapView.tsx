@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Box, Button, FormControl, InputLabel, MenuItem, Select, Snackbar, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   assignDevicesToLocation,
@@ -1397,7 +1397,9 @@ function MapView({ onNavigateToSensor, onNavigateToGateway, initialPosition, onP
         <Box sx={{ flexGrow: 1 }} />
 
         {drawingActive ? (
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{
+            alignItems: "center"
+          }}>
             <Typography variant="body2" sx={{ color: 'rgba(226, 232, 240, 0.85)' }}>
               {drawingPoints.length < 3
                 ? `Click on the map to add points (${drawingPoints.length}/3 minimum)`

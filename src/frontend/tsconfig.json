@@ -18,7 +18,8 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "types": [
-      "vitest/globals"
+      "vitest/globals",
+      "geojson"
     ]
   },
   "include": [

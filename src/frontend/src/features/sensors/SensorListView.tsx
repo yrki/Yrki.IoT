@@ -360,10 +360,11 @@ function SensorListView() {
       <Stack
         direction={{ xs: 'column', lg: 'row' }}
         spacing={2}
-        alignItems={{ xs: 'stretch', lg: 'center' }}
-        justifyContent="space-between"
-        sx={{ mb: 3 }}
-      >
+        sx={{
+          alignItems: { xs: 'stretch', lg: 'center' },
+          justifyContent: "space-between",
+          mb: 3
+        }}>
         <Box>
           <Typography variant="h4" sx={{ mb: 0.75 }}>
             Sensors
@@ -372,7 +373,9 @@ function SensorListView() {
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           spacing={1.5}
-          alignItems={{ xs: 'stretch', sm: 'center' }}
+          sx={{
+            alignItems: { xs: 'stretch', sm: 'center' }
+          }}
         >
           <TextField
             label="Location"
@@ -381,20 +384,28 @@ function SensorListView() {
             value={filterLocationId}
             onChange={(e) => setFilterLocationId(e.target.value)}
             sx={{ minWidth: { sm: 240 } }}
-            InputLabelProps={{ shrink: true }}
-            SelectProps={{
-              displayEmpty: true,
-              renderValue: (value) => {
-                if (!value) {
-                  return 'All locations';
-                }
-                const name = locations.find((l) => l.id === value)?.name;
-                return name ?? 'All locations';
+            slotProps={{
+              select: {
+                displayEmpty: true,
+                renderValue: (value) => {
+                  if (!value) {
+                    return 'All locations';
+                  }
+                  const name = locations.find((l) => l.id === value)?.name;
+                  return name ?? 'All locations';
+                },
               },
-            }}
-          >
+
+              inputLabel: { shrink: true }
+            }}>
             <MenuItem value="">
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ width: '100%' }}>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  alignItems: "center",
+                  width: '100%'
+                }}>
                 <Box sx={{ flex: 1 }}>All locations</Box>
                 <Chip label={sensors.length} size="small" variant="outlined" />
               </Stack>
@@ -405,7 +416,13 @@ function SensorListView() {
                 value={location.id}
                 sx={{ pl: 2 + depth * 2 }}
               >
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ width: '100%' }}>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  sx={{
+                    alignItems: "center",
+                    width: '100%'
+                  }}>
                   {location.color && (
                     <Box
                       sx={{
@@ -434,18 +451,27 @@ function SensorListView() {
             onChange={(e) => setSearchTerm(e.target.value)}
             size="small"
             sx={{ minWidth: { sm: 320 } }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchRoundedIcon sx={{ color: 'text.secondary' }} />
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchRoundedIcon sx={{ color: 'text.secondary' }} />
+                  </InputAdornment>
+                ),
+              }
             }}
           />
         </Stack>
       </Stack>
 
-      <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 2.5 }}>
+      <Stack
+        direction="row"
+        spacing={1}
+        useFlexGap
+        sx={{
+          flexWrap: "wrap",
+          mb: 2.5
+        }}>
         <Chip label={`${filteredSensors.length} sensor${filteredSensors.length === 1 ? '' : 's'}`} />
         {selectedLocationName && (
           <Chip
@@ -529,7 +555,9 @@ function SensorListView() {
                 }}
               >
                 <TableCell>
-                  <Stack direction="row" spacing={1.25} alignItems="center">
+                  <Stack direction="row" spacing={1.25} sx={{
+                    alignItems: "center"
+                  }}>
                     <Tooltip title={getActivityLabel(sensor.lastContact, currentTime)}>
                       <Box
                         data-testid={`sensor-activity-${sensor.id}`}
@@ -633,7 +661,9 @@ function SensorListView() {
             {!loading && filteredSensors.length > 0 && (
               <TableRow>
                 <TableCell colSpan={columns.length + 1} sx={{ py: 2.5, borderBottom: 0 }}>
-                  <Stack spacing={1.5} alignItems="center">
+                  <Stack spacing={1.5} sx={{
+                    alignItems: "center"
+                  }}>
                     <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                       Showing {visibleSensors.length} of {filteredSensors.length} sensor{filteredSensors.length === 1 ? '' : 's'}
                     </Typography>

@@ -226,7 +226,9 @@ function SensorFullscreenPage({ sensorId, sensorType, onBack }: SensorFullscreen
   return (
     <Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 2, md: 3 } }}>
       <Stack spacing={3}>
-        <Stack direction="row" spacing={1.5} alignItems="center">
+        <Stack direction="row" spacing={1.5} sx={{
+          alignItems: "center"
+        }}>
           <BackButton onClick={onBack} />
           <Box sx={{ display: 'grid', placeItems: 'center', width: 48, height: 48, borderRadius: '8px', backgroundColor: `${color}20`, color }}>
             {icon}
@@ -240,9 +242,10 @@ function SensorFullscreenPage({ sensorId, sensorType, onBack }: SensorFullscreen
         <Stack
           direction={{ xs: 'column', md: 'row' }}
           spacing={2}
-          alignItems={{ xs: 'stretch', md: 'center' }}
-          justifyContent="space-between"
-        >
+          sx={{
+            alignItems: { xs: 'stretch', md: 'center' },
+            justifyContent: "space-between"
+          }}>
           <Box>
             {reading ? (
               <>
@@ -258,8 +261,12 @@ function SensorFullscreenPage({ sensorId, sensorType, onBack }: SensorFullscreen
               <Typography variant="h4" sx={{ color: 'text.secondary' }}>Waiting for data...</Typography>
             )}
           </Box>
-          <Stack spacing={1} alignItems={{ xs: 'stretch', md: 'flex-end' }}>
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+          <Stack spacing={1} sx={{
+            alignItems: { xs: 'stretch', md: 'flex-end' }
+          }}>
+            <Stack direction="row" spacing={1} useFlexGap sx={{
+              flexWrap: "wrap"
+            }}>
               <ButtonGroup size="small" variant="outlined">
                 {timeRanges.map((range) => (
                   <Button
@@ -292,7 +299,9 @@ function SensorFullscreenPage({ sensorId, sensorType, onBack }: SensorFullscreen
                 </ButtonGroup>
               )}
             </Stack>
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} sx={{
+              alignItems: "center"
+            }}>
               <TextField
                 label="From"
                 type="datetime-local"
@@ -300,8 +309,10 @@ function SensorFullscreenPage({ sensorId, sensorType, onBack }: SensorFullscreen
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
                 onBlur={applyCustomRange}
-                InputLabelProps={{ shrink: true }}
                 sx={{ width: 200 }}
+                slotProps={{
+                  inputLabel: { shrink: true }
+                }}
               />
               <TextField
                 label="To"
@@ -310,14 +321,18 @@ function SensorFullscreenPage({ sensorId, sensorType, onBack }: SensorFullscreen
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
                 onBlur={applyCustomRange}
-                InputLabelProps={{ shrink: true }}
                 sx={{ width: 200 }}
+                slotProps={{
+                  inputLabel: { shrink: true }
+                }}
               />
             </Stack>
           </Stack>
         </Stack>
 
-        <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap">
+        <Stack direction="row" spacing={2} useFlexGap sx={{
+          flexWrap: "wrap"
+        }}>
           {statistics ? (
             <>
               <StatisticPanel sensorType={sensorType} label="Lowest" value={statistics.min} unit={unit} decimals={decimals} />

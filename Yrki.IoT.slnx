@@ -5,6 +5,7 @@
     <Project Path="src/backend/Contracts/Contracts.csproj" />
     <Project Path="src/backend/Core/Core.csproj" />
     <Project Path="src/backend/Service/Service.csproj" />
+    <Project Path="src/backend/Yrki.IoT.LoRa.Parser/Yrki.IoT.LoRa.Parser.csproj" />
     <Project Path="src/backend/Simulator/Simulator.csproj" />
   </Folder>
   <Folder Name="/src/backend/tests/">

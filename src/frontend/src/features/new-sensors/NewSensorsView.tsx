@@ -164,9 +164,11 @@ function EditDialog({ device, open, locations, onClose, onSave }: EditDialogProp
               onChange={(e) => setLatitude(e.target.value)}
               onPaste={(e) => handleCoordinatePaste(e, setLatitude, setLongitude)}
               type="number"
-              inputProps={{ step: 'any' }}
               fullWidth
               size="small"
+              slotProps={{
+                htmlInput: { step: 'any' }
+              }}
             />
             <TextField
               label="Longitude"
@@ -174,9 +176,11 @@ function EditDialog({ device, open, locations, onClose, onSave }: EditDialogProp
               onChange={(e) => setLongitude(e.target.value)}
               onPaste={(e) => handleCoordinatePaste(e, setLatitude, setLongitude)}
               type="number"
-              inputProps={{ step: 'any' }}
               fullWidth
               size="small"
+              slotProps={{
+                htmlInput: { step: 'any' }
+              }}
             />
           </Stack>
 
@@ -260,7 +264,13 @@ function NewSensorsView({ onNavigateToRawPayloads }: NewSensorsViewProps) {
         boxShadow: '0 28px 80px rgba(0, 0, 0, 0.24)',
       }}
     >
-      <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 3 }}>
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{
+          alignItems: "center",
+          mb: 3
+        }}>
         <Box>
           <Typography variant="h4" sx={{ mb: 0.75 }}>
             New Sensors
@@ -322,7 +332,9 @@ function NewSensorsView({ onNavigateToRawPayloads }: NewSensorsViewProps) {
                   <TableCell>{formatDateTime(device.installationDate)}</TableCell>
                   <TableCell>{formatDateTime(device.lastContact)}</TableCell>
                   <TableCell align="right">
-                    <Stack direction="row" spacing={1} justifyContent="flex-end">
+                    <Stack direction="row" spacing={1} sx={{
+                      justifyContent: "flex-end"
+                    }}>
                       <Button
                         size="small"
                         variant="text"

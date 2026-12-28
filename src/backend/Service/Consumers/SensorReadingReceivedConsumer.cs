@@ -25,6 +25,7 @@ public class SensorReadingReceivedConsumer(
                 SensorType = msg.SensorType,
                 Manufacturer = msg.Manufacturer,
                 GatewayId = msg.GatewayId,
+                Receiver = msg.Receiver,
                 Rssi = msg.Rssi,
                 Value = msg.Value,
                 Timestamp = msg.Timestamp,
@@ -71,6 +72,7 @@ public class SensorReadingReceivedConsumer(
             Id = Guid.NewGuid(),
             GatewayUniqueId = gatewayId,
             SensorUniqueId = msg.SensorId,
+            Receiver = msg.Receiver,
             Rssi = msg.Rssi,
             ReceivedAt = msg.Timestamp,
         });

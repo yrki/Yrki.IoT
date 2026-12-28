@@ -6,4 +6,5 @@ public record SensorReadingResponse(
     decimal Value,
     DateTimeOffset Timestamp,
     string? GatewayId,
+    string? Receiver,
     int? Rssi);

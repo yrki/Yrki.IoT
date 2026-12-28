@@ -245,7 +245,9 @@ function BuildingStructureView({ buildingId, onBack, onSwitchToBim }: BuildingSt
     return (
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 2 }}>
         <CircularProgress size={24} />
-        <Typography color="text.secondary">Loading...</Typography>
+        <Typography sx={{
+          color: "text.secondary"
+        }}>Loading...</Typography>
       </Box>
     );
   }
@@ -302,7 +304,9 @@ function BuildingStructureView({ buildingId, onBack, onSwitchToBim }: BuildingSt
           }}
         >
           {floors.length === 0 ? (
-            <Typography color="text.secondary">
+            <Typography sx={{
+              color: "text.secondary"
+            }}>
               Add floors and rooms using the panel on the right.
             </Typography>
           ) : (
@@ -479,7 +483,9 @@ function BuildingStructureView({ buildingId, onBack, onSwitchToBim }: BuildingSt
                 <li {...props} key={opt.id}>
                   <Stack>
                     <Typography variant="body2" sx={{ fontFamily: 'monospace' }}>{opt.uniqueId}</Typography>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{
+                      color: "text.secondary"
+                    }}>
                       {[opt.name, opt.manufacturer, opt.type].filter(Boolean).join(' · ')}
                     </Typography>
                   </Stack>

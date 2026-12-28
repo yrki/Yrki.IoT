@@ -12,9 +12,10 @@ public sealed class GatewayPositionsControllerTests_GetActivity : IClassFixture<
     [Fact]
     public async Task Shall_return_hourly_buckets_from_gateway_positions()
     {
-        // Arrange — use fixed timestamps within known hour boundaries
-        var hour1 = new DateTimeOffset(2026, 4, 17, 10, 0, 0, TimeSpan.Zero);
-        var hour2 = new DateTimeOffset(2026, 4, 17, 12, 0, 0, TimeSpan.Zero);
+        // Arrange — hour-aligned timestamps relative to now, so they stay inside the query window
+        var yesterday = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero).AddDays(-1);
+        var hour1 = yesterday.AddHours(10);
+        var hour2 = yesterday.AddHours(12);
 
         _dbContext.GatewayPositions.AddRange(
             ApiTestData.CreateGatewayPosition("GW-001", hour1.AddMinutes(5), 10.1, 59.1),
@@ -37,8 +38,8 @@ public sealed class GatewayPositionsControllerTests_GetActivity : IClassFixture<
     [Fact]
     public async Task Shall_count_multiple_positions_in_same_hour()
     {
-        // Arrange — both timestamps within the same hour
-        var hour = new DateTimeOffset(2026, 4, 17, 14, 0, 0, TimeSpan.Zero);
+        // Arrange — both timestamps within the same hour, relative to now so they stay inside the query window
+        var hour = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero).AddDays(-1).AddHours(14);
 
         _dbContext.GatewayPositions.AddRange(
             ApiTestData.CreateGatewayPosition("GW-001", hour.AddMinutes(10), 10.1, 59.1),

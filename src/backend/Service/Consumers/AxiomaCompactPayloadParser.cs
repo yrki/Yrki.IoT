@@ -1,3 +1,4 @@
+using Core.Features.SensorData;
 using System.Security.Cryptography;
 
 namespace service.Consumers;
@@ -140,7 +141,7 @@ public static class AxiomaCompactPayloadParser
                 SensorId = sensorId,
                 Manufacturer = manufacturer,
                 SensorType = m.Type,
-                Value = (decimal)m.Value!.Value
+                Value = m.Value!.Value.ToMeasurementDecimal()
             })
             .ToList();
 }

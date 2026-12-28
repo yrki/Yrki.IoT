@@ -9,6 +9,7 @@ public class RawPayload
     public string? DeviceId { get; set; }
     public string? Manufacturer { get; set; }
     public string? GatewayId { get; set; }
+    public string? Receiver { get; set; }
     public int? Rssi { get; set; }
     public string? Error { get; set; }
 }
